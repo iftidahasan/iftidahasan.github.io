@@ -1,13 +1,297 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   Github, Linkedin, Mail, ExternalLink, Code2, Cpu, Globe, Palette, Terminal,
   User, MapPin, Send, BookOpen, Briefcase, Download, Phone,
   FileCode2, Database, Server, Layers, Layout, PenTool,
   Image, GitBranch, ArrowUp, MessageSquare, Coffee, Award, Zap,
-  Monitor, Smartphone, HardDrive, Facebook, Instagram
+  Monitor, Smartphone, HardDrive, Facebook, Instagram, Laptop,
+  X, Maximize2, Film, Presentation, ChevronLeft, ChevronRight,
+  Monitor as MonitorIcon, Smartphone as SmartphoneIcon, Grid, X as XIcon
 } from 'lucide-react';
 
 import profileImageSrc from './me.jpg';
+
+// Project Detail Modal Component
+const ProjectDetailModal = ({ project, onClose }) => {
+  if (!project) return null;
+
+  const pitchDeckUrl = project.pitchDeck ? `/pitch-decks/${project.pitchDeck}` : null;
+  
+  // Get screenshots for this project
+  const screenshots = project.screenshots || [];
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [viewMode, setViewMode] = useState('desktop'); // 'desktop' | 'mobile' | 'gallery'
+  
+  const currentScreenshot = screenshots[currentIndex];
+  
+  const goToPrevious = useCallback(() => {
+    setCurrentIndex(prev => (prev - 1 + screenshots.length) % screenshots.length);
+  }, [screenshots.length]);
+  
+  const goToNext = useCallback(() => {
+    setCurrentIndex(prev => (prev + 1) % screenshots.length);
+  }, [screenshots.length]);
+  
+  const handleKeyDown = useCallback((e) => {
+    if (e.key === 'ArrowLeft') goToPrevious();
+    if (e.key === 'ArrowRight') goToNext();
+    if (e.key === 'Escape') onClose();
+  }, [goToPrevious, goToNext, onClose]);
+  
+  useEffect(() => {
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [handleKeyDown]);
+
+  // Auto-set first screenshot as default if no screenshots defined
+  const hasScreenshots = screenshots.length > 0;
+  const fallbackScreenshot = `/images/projects/${project.screenshot || project.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.svg`;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm" onClick={onClose} onKeyDown={handleKeyDown}>
+      <div className="relative w-full max-w-6xl max-h-[92vh] bg-zinc-950 border border-zinc-800 rounded-3xl overflow-hidden flex flex-col" onClick={(e) => e.stopPropagation()}>
+        {/* Header */}
+        <div className="flex items-start justify-between p-6 border-b border-zinc-800 flex-wrap gap-4">
+          <div>
+            <span className="text-xs font-medium px-3 py-1 rounded-full bg-zinc-800 text-zinc-400 capitalize mb-2 inline-block">{project.category}</span>
+            <h2 className="text-2xl font-bold text-white font-heading">{project.title}</h2>
+          </div>
+          <div className="flex items-center gap-2">
+            {hasScreenshots && screenshots.length > 1 && (
+              <div className="flex items-center gap-1 bg-zinc-900 border border-zinc-800 rounded-xl p-1">
+                <button
+                  onClick={() => setViewMode('desktop')}
+                  className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
+                    viewMode === 'desktop' ? 'bg-white text-zinc-950' : 'text-zinc-400 hover:text-white'
+                  }`}
+                  title="Desktop View"
+                >
+                  <MonitorIcon size={16} />
+                </button>
+                <button
+                  onClick={() => setViewMode('mobile')}
+                  className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
+                    viewMode === 'mobile' ? 'bg-white text-zinc-950' : 'text-zinc-400 hover:text-white'
+                  }`}
+                  title="Mobile View"
+                >
+                  <SmartphoneIcon size={16} />
+                </button>
+                <button
+                  onClick={() => setViewMode('gallery')}
+                  className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
+                    viewMode === 'gallery' ? 'bg-white text-zinc-950' : 'text-zinc-400 hover:text-white'
+                  }`}
+                  title="Gallery View"
+                >
+                  <Grid size={16} />
+                </button>
+              </div>
+            )}
+            <button onClick={onClose} className="p-2 rounded-xl bg-zinc-900 border border-zinc-800 hover:bg-zinc-800 text-zinc-400 hover:text-white transition-colors" aria-label="Close">
+              <XIcon size={24} />
+            </button>
+          </div>
+        </div>
+
+        {/* Content */}
+        <div className="flex-1 overflow-y-auto p-6 space-y-6">
+          {/* Screenshot Gallery / Viewer */}
+          <div className="space-y-4">
+            {viewMode === 'gallery' && hasScreenshots && screenshots.length > 1 ? (
+              // Gallery Grid View
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {screenshots.map((screenshot, index) => (
+                  <button
+                    key={screenshot.src}
+                    onClick={() => setCurrentIndex(index)}
+                    className={`relative aspect-video rounded-2xl overflow-hidden bg-zinc-900 border border-zinc-800 transition-all ${
+                      index === currentIndex 
+                        ? 'ring-2 ring-violet-500 scale-[1.02] z-10' 
+                        : 'hover:ring-1 ring-zinc-700'
+                    }`}
+                    aria-label={`View ${screenshot.label || `Screenshot ${index + 1}`}`}
+                  >
+                    <img
+                      src={screenshot.src}
+                      alt={screenshot.label || `${project.title} - ${index + 1}`}
+                      className="w-full h-full object-cover opacity-90"
+                      loading="lazy"
+                    />
+                    <div className="absolute bottom-0 left-0 right-0 p-3 bg-gradient-to-t from-black/80 to-transparent">
+                      <span className="text-white text-sm font-medium">{screenshot.label || `View ${index + 1}`}</span>
+                      {screenshot.device && (
+                        <span className={`ml-2 px-2 py-0.5 rounded text-xs ${
+                          screenshot.device === 'mobile' ? 'bg-blue-500/80' : 'bg-emerald-500/80'
+                        }`}>
+                          {screenshot.device === 'mobile' ? 'Mobile' : 'Desktop'}
+                        </span>
+                      )}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              // Single View (Desktop or Mobile)
+              <div className="relative">
+                {/* Navigation Arrows */}
+                {hasScreenshots && screenshots.length > 1 && (
+                  <>
+                    <button
+                      onClick={goToPrevious}
+                      className="absolute left-4 top-1/2 -translate-y-1/2 z-20 p-3 rounded-full bg-zinc-900/80 border border-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
+                      aria-label="Previous screenshot"
+                    >
+                      <ChevronLeft size={24} />
+                    </button>
+                    <button
+                      onClick={goToNext}
+                      className="absolute right-4 top-1/2 -translate-y-1/2 z-20 p-3 rounded-full bg-zinc-900/80 border border-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
+                      aria-label="Next screenshot"
+                    >
+                      <ChevronRight size={24} />
+                    </button>
+                  </>
+                )}
+                
+                {/* Screenshot Container */}
+                <div 
+                  className={`relative rounded-2xl overflow-hidden bg-zinc-900 border border-zinc-800 transition-all duration-300 ${
+                    viewMode === 'mobile' 
+                      ? 'max-w-xs mx-auto aspect-[9/19.5]' 
+                      : 'aspect-video'
+                  }`}
+                  style={viewMode === 'mobile' ? { boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 0 10px #18181b, 0 0 0 12px #27272a' } : {}}
+                >
+                  {viewMode === 'mobile' && (
+                    <div className="absolute top-3 left-1/2 -translate-x-1/2 w-20 h-1.5 bg-zinc-800 rounded-full z-10" />
+                  )}
+                  <img
+                    src={currentScreenshot?.src || fallbackScreenshot}
+                    alt={currentScreenshot?.label || `${project.title} screenshot`}
+                    className="w-full h-full object-cover opacity-90"
+                    onError={(e) => { e.target.src = '/images/projects/placeholder.svg'; }}
+                  />
+                  {currentScreenshot && (
+                    <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between">
+                      <span className="text-white text-sm font-medium bg-black/50 px-3 py-1.5 rounded-lg">{currentScreenshot.label}</span>
+                      <span className={`px-3 py-1.5 rounded-lg text-xs font-medium ${
+                        currentScreenshot.device === 'mobile' ? 'bg-blue-500/90' : 'bg-emerald-500/90'
+                      }`}>
+                        {currentScreenshot.device === 'mobile' ? 'Mobile View' : 'Desktop View'}
+                      </span>
+                    </div>
+                  )}
+                </div>
+                
+                {/* Thumbnail Navigator */}
+                {hasScreenshots && screenshots.length > 1 && viewMode !== 'gallery' && (
+                  <div className="flex justify-center gap-2 mt-4">
+                    {screenshots.map((screenshot, index) => (
+                      <button
+                        key={screenshot.src}
+                        onClick={() => setCurrentIndex(index)}
+                        className={`w-16 h-9 rounded-lg overflow-hidden border-2 transition-all ${
+                          index === currentIndex 
+                            ? 'border-violet-500 ring-2 ring-violet-500/50' 
+                            : 'border-zinc-800 hover:border-zinc-700'
+                        }`}
+                        aria-label={`Go to ${screenshot.label || `screenshot ${index + 1}`}`}
+                      >
+                        <img
+                          src={screenshot.src}
+                          alt=""
+                          className="w-full h-full object-cover"
+                          loading="lazy"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Description */}
+          <div>
+            <h3 className="text-lg font-semibold text-white mb-3 flex items-center gap-2">
+              <FileCode2 size={20} className="text-violet-400" />
+              Description
+            </h3>
+            <p className="text-zinc-400 leading-relaxed">{project.description}</p>
+          </div>
+
+          {/* Tech Stack */}
+          <div>
+            <h3 className="text-lg font-semibold text-white mb-3 flex items-center gap-2">
+              <Code2 size={20} className="text-cyan-400" />
+              Tech Stack
+            </h3>
+            <div className="flex flex-wrap gap-2">
+              {project.tech.map((t, i) => (
+                <span key={i} className="px-3 py-1.5 rounded-lg bg-zinc-800/50 text-zinc-300 border border-zinc-700/50 text-sm font-medium">
+                  {t}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {/* Key Features */}
+          {project.features && (
+            <div>
+              <h3 className="text-lg font-semibold text-white mb-3 flex items-center gap-2">
+                <Award size={20} className="text-amber-400" />
+                Key Features
+              </h3>
+              <ul className="space-y-2">
+                {project.features.map((feature, i) => (
+                  <li key={i} className="flex items-center gap-3 text-zinc-400">
+                    <span className="w-2 h-2 rounded-full bg-violet-500 flex-shrink-0 mt-0.5" />
+                    {feature}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* Action Buttons */}
+          <div className="flex flex-wrap gap-4 pt-4 border-t border-zinc-800">
+            {project.github && (
+              <a
+                href={project.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 px-6 py-3 rounded-xl bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-white font-medium transition-colors"
+              >
+                <Github size={20} /> View Code
+              </a>
+            )}
+            {project.demo && (
+              <a
+                href={project.demo}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 px-6 py-3 rounded-xl bg-white text-zinc-950 font-medium hover:bg-zinc-200 transition-colors"
+              >
+                <ExternalLink size={20} /> Live Demo
+              </a>
+            )}
+            {pitchDeckUrl && (
+              <a
+                href={pitchDeckUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 px-6 py-3 rounded-xl bg-violet-600/20 border border-violet-500/30 text-violet-300 font-medium hover:bg-violet-600/30 transition-colors"
+              >
+                <Presentation size={20} /> Pitch Deck
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
 
 const Portfolio = () => {
   const [activeTab, setActiveTab] = useState('all');
@@ -15,6 +299,7 @@ const Portfolio = () => {
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [selectedProject, setSelectedProject] = useState(null);
 
   // Typing Effect State
   const [text, setText] = useState('');
@@ -79,59 +364,77 @@ const Portfolio = () => {
 
   const personalInfo = {
     name: "Md. Iftida Hasan Alif",
-    roles: ["Engineer", "Developer", "Designer", "Problem Solver"],
-    bio: "I’m a passionate Computer Science Engineer with expertise in  web development, and programming languages like Python, Java, C, C# and also UI/UX design. I build modern websites, intuitive apps, and custom software solutions tailored to your needs.",
-    location: "Dhaka, Bangladesh",
+    roles: ["Software Developer", "Backend Engineer", "Automation Specialist", "Problem Solver"],
+    bio: "Software developer with a B.Sc. in Computer Science & Engineering (2026) and 6 months of professional experience. Built real-world systems including a retail POS, ERP software, finance tools and an Android device-management platform with a REST/WebSocket API. My POS system serves a local business with 100+ daily transactions and cut manual billing errors by 40%. Strong in Python, SQL, backend logic and automation.",
+    location: "Mirpur, Dhaka, Bangladesh",
     email: "mdiftidahasanalif@gmail.com",
-    phone: "+08801600770830",
-    copyrightYear: 2024
+    phone: "+880 1600 770830",
+    copyrightYear: 2026,
+    github: "https://github.com/Iftida-Hasan-Alif",
+    linkedin: "https://linkedin.com/in/iftidahasan",
+    portfolio: "https://iftidahasan.github.io"
   };
 
   const stats = [
-    { label: "Years Experience", value: "3+", icon: <Briefcase size={20} /> },
-    { label: "Projects Completed", value: "15+", icon: <Award size={20} /> },
-    { label: "Happy Clients", value: "10+", icon: <User size={20} /> },
-    { label: "Cups of Coffee", value: "∞", icon: <Coffee size={20} /> },
+    { label: "Years Experience", value: "1+", icon: <Briefcase size={20} /> },
+    { label: "Projects Completed", value: "12+", icon: <Award size={20} /> },
+    { label: "Daily Transactions", value: "100+", icon: <Cpu size={20} /> },
+    { label: "Code Repos", value: "15+", icon: <GitBranch size={20} /> },
   ];
 
   const skillCategories = [
     {
-      title: "Frontend Development",
-      icon: <Monitor size={18} />,
+      title: "Languages",
+      icon: <Code2 size={18} />,
       color: "text-cyan-400",
       skills: [
-        { name: "HTML5", icon: <FileCode2 size={16} /> },
-        { name: "CSS3", icon: <Layout size={16} /> },
+        { name: "Python", icon: <Terminal size={16} /> },
+        { name: "SQL", icon: <Database size={16} /> },
         { name: "JavaScript", icon: <Code2 size={16} /> },
-        { name: "React", icon: <Zap size={16} /> },
-        { name: "Vue.js", icon: <Layers size={16} /> },
-        { name: "Bootstrap", icon: <Layout size={16} /> }
+        { name: "TypeScript", icon: <FileCode2 size={16} /> },
+        { name: "Kotlin", icon: <Smartphone size={16} /> },
+        { name: "Java", icon: <Cpu size={16} /> },
+        { name: "C", icon: <HardDrive size={16} /> },
+        { name: "C#", icon: <Monitor size={16} /> }
       ]
     },
     {
-      title: "Backend Development",
+      title: "Backend & Web",
       icon: <Server size={18} />,
       color: "text-purple-400",
       skills: [
+        { name: "Flask", icon: <Server size={16} /> },
+        { name: "Django", icon: <Layers size={16} /> },
         { name: "Node.js", icon: <Server size={16} /> },
-        { name: "Python", icon: <Terminal size={16} /> },
-        { name: "PHP", icon: <Code2 size={16} /> },
-        { name: "MongoDB", icon: <Database size={16} /> },
-        { name: "MySQL", icon: <Database size={16} /> },
-        { name: "Git", icon: <GitBranch size={16} /> }
+        { name: "REST APIs", icon: <Globe size={16} /> },
+        { name: "WebSocket/SSE", icon: <MessageSquare size={16} /> },
+        { name: "HTML/CSS", icon: <Layout size={16} /> }
       ]
     },
     {
-      title: "Graphic Design",
-      icon: <Palette size={18} />,
+      title: "Databases & Tools",
+      icon: <Database size={18} />,
+      color: "text-emerald-400",
+      skills: [
+        { name: "SQLite", icon: <Database size={16} /> },
+        { name: "MySQL", icon: <Database size={16} /> },
+        { name: "Schema Design", icon: <Layout size={16} /> },
+        { name: "Query Optimization", icon: <Zap size={16} /> },
+        { name: "Git/GitHub", icon: <GitBranch size={16} /> },
+        { name: "Linux CLI", icon: <Terminal size={16} /> },
+        { name: "Figma", icon: <Palette size={16} /> },
+        { name: "Agile", icon: <Award size={16} /> }
+      ]
+    },
+    {
+      title: "Exploring",
+      icon: <Award size={18} />,
       color: "text-pink-400",
       skills: [
-        { name: "Illustrator", icon: <PenTool size={16} /> },
-        { name: "Photoshop", icon: <Image size={16} /> },
-        { name: "Figma", icon: <Palette size={16} /> },
-        { name: "Logo Design", icon: <Award size={16} /> },
-        { name: "Poster Design", icon: <Layout size={16} /> },
-        { name: "Identity", icon: <User size={16} /> }
+        { name: "OCR", icon: <Image size={16} /> },
+        { name: "Document Processing", icon: <FileCode2 size={16} /> },
+        { name: "API Integration", icon: <Globe size={16} /> },
+        { name: "LLM-powered Apps", icon: <Cpu size={16} /> }
       ]
     }
   ];
@@ -139,62 +442,330 @@ const Portfolio = () => {
   const projects = [
     {
       id: 1,
-      title: "Stock Prices Analysis",
-      category: "analysis",
-      description: "Utilized Python libraries like Pandas and Matplotlib to analyze stock price data and predict future trends.",
-      tech: ["Python", "Pandas", "Matplotlib", "ML"],
-      color: "from-blue-500 to-cyan-400"
+      title: "Retail POS Billing System",
+      category: "system",
+      description: "Full retail Point-of-Sale platform used by a local business for 100+ daily transactions. Automatic PDF invoices, stock tracking, customer credit management. Reduced manual billing errors by 40%.",
+      tech: ["Python", "SQLite", "PDF Generation"],
+      color: "from-emerald-500 to-teal-500",
+      github: "https://github.com/Iftida-Hasan-Alif/bd-retail-erp-pos",
+      demo: null,
+      pitchDeck: null,
+      screenshots: [
+        { src: "/images/projects/pos-dashboard.png", label: "POS Dashboard", device: "desktop" },
+        { src: "/images/projects/pos-sales.png", label: "Sales History", device: "desktop" },
+        { src: "/images/projects/pos-inventory.png", label: "Inventory Management", device: "desktop" },
+      ],
+      features: [
+        "Offline-capable POS with local SQLite storage",
+        "Automatic PDF invoice generation",
+        "Real-time stock tracking & low-stock alerts",
+        "Customer credit management & payment history",
+        "Multi-payment support (Cash, bKash, Nagad, Card)",
+        "Daily/Monthly sales reports with charts",
+        "Barcode scanning & thermal printer support",
+        "Role-based access control (Admin, Cashier, Manager)"
+      ]
     },
     {
       id: 2,
-      title: "E-Commerce Website",
-      category: "web",
-      description: "Developed a fully functional e-commerce website using HTML, CSS, and JavaScript, integrated with Flask backend.",
-      tech: ["Flask", "Python", "HTML/CSS", "JS"],
-      color: "from-purple-500 to-pink-500"
+      title: "Teknix Device Hub",
+      category: "app",
+      description: "Self-hosted Android device-management platform with modular Android agent, multi-device sync, event collection, remote commands and web dashboard.",
+      tech: ["Kotlin", "REST API", "WebSocket", "Web Dashboard"],
+      color: "from-blue-500 to-cyan-400",
+      github: "https://github.com/Iftida-Hasan-Alif/Teknix-Device-Hub",
+      demo: null,
+      pitchDeck: null,
+      screenshots: [
+        { src: "/images/projects/teknix-device-hub.svg", label: "Device Dashboard", device: "desktop" },
+      ],
+      features: [
+        "Modular Android agent with plugin architecture",
+        "Real-time device monitoring & event streaming",
+        "Remote command execution (shell, screen, GPS)",
+        "Multi-device synchronization via WebSocket",
+        "Web-based admin dashboard with React",
+        "Device grouping & fleet management",
+        "Automated policy enforcement",
+        "Secure token-based authentication"
+      ]
     },
     {
       id: 3,
-      title: "Finance Mgmt App",
-      category: "app",
-      description: "Cross-platform mobile app using Java and XML for managing personal finances, budgeting and expense tracking.",
-      tech: ["Java", "XML", "Android"],
-      color: "from-emerald-400 to-teal-500"
+      title: "Pulse – LAN Chat & File-Sharing Hub",
+      category: "web",
+      description: "Zero-dependency real-time chat with topic rooms, reactions, message search, typing indicators, edit/delete. Streamed file uploads up to 512MB, atomic JSON persistence, CSP headers, path-traversal protection.",
+      tech: ["Node.js", "Server-Sent Events", "JavaScript"],
+      color: "from-violet-500 to-fuchsia-500",
+      github: "https://github.com/Iftida-Hasan-Alif/Pulse",
+      demo: null,
+      pitchDeck: null,
+      screenshots: [
+        { src: "/images/projects/pulse.svg", label: "Chat Interface", device: "desktop" },
+      ],
+      features: [
+        "Zero external dependencies - pure Node.js",
+        "Real-time messaging via Server-Sent Events",
+        "Topic-based rooms with reactions & threads",
+        "File streaming up to 512MB with resume support",
+        "Message search, edit, delete, typing indicators",
+        "Atomic JSON persistence - no database needed",
+        "CSP headers & path-traversal protection",
+        "Works entirely offline on local network"
+      ]
     },
     {
       id: 4,
-      title: "Real-Time Chat App",
-      category: "web",
-      description: "Real-time chat application using Python for the backend and HTML/CSS for the frontend with WebSockets.",
-      tech: ["Python", "WebSockets", "HTML/CSS"],
-      color: "from-orange-400 to-red-500"
+      title: "Business ERP SaaS & Retail ERP-POS",
+      category: "system",
+      description: "ERP and retail POS software for business operations. Two variants: Business-Erp-SaaS and bd-retail-erp-pos with inventory, billing, and reporting.",
+      tech: ["Python", "JavaScript", "SQLite"],
+      color: "from-indigo-500 to-blue-600",
+      github: "https://github.com/Iftida-Hasan-Alif/Business-Erp-SaaS",
+      demo: null,
+      pitchDeck: null,
+      screenshots: [
+        { src: "/images/projects/erp-saas-dashboard.png", label: "ERP Dashboard", device: "desktop" },
+        { src: "/images/projects/erp-saas-pos.png", label: "POS Interface", device: "desktop" },
+        { src: "/images/projects/erp-saas-inventory.png", label: "Inventory Management", device: "desktop" },
+        { src: "/images/projects/erp-saas-sales.png", label: "Sales History", device: "desktop" },
+        { src: "/images/projects/erp-saas-reports.png", label: "Reports & Analytics", device: "desktop" },
+        { src: "/images/projects/erp-saas-ledger.png", label: "General Ledger", device: "desktop" },
+      ],
+      features: [
+        "Complete ERP: POS, Inventory, Accounting, HR, Payroll",
+        "Double-entry General Ledger with auto-balancing",
+        "Multi-branch & multi-warehouse support",
+        "Mushak VAT compliance (Bangladesh NBR)",
+        "bKash/Nagad/Card payment integration",
+        "Purchase & Sales order management",
+        "Manufacturing & BOM support",
+        "Subscription-based SaaS with tenant isolation",
+        "Role-based permissions (Admin, Accountant, Sales, Manager)",
+        "Automated backup & disaster recovery"
+      ]
     },
     {
       id: 5,
-      title: "Inventory System",
+      title: "Personal Finance Manager",
+      category: "app",
+      description: "Income/expense tracker with visual summaries and weekly/monthly expenditure reports. Local database storage with GUI.",
+      tech: ["Python", "GUI", "Local Database"],
+      color: "from-orange-400 to-red-500",
+      github: "https://github.com/Iftida-Hasan-Alif/Personal-Finance-Manager",
+      demo: null,
+      pitchDeck: null,
+      screenshots: [
+        { src: "/images/projects/finance-manager.svg", label: "Finance Dashboard", device: "desktop" },
+      ],
+      features: [
+        "Income/Expense tracking with categories",
+        "Visual charts (pie, bar, line) for spending analysis",
+        "Weekly/Monthly/Yearly expenditure reports",
+        "Budget setting with alerts",
+        "Multi-currency support",
+        "Data export (CSV, PDF, Excel)",
+        "Local SQLite storage - complete privacy",
+        "Recurring transaction automation"
+      ]
+    },
+    {
+      id: 6,
+      title: "PharmAxis (In Development)",
       category: "system",
-      description: "Inventory management system using C to manage stock levels, suppliers, and orders efficiently.",
-      tech: ["C", "File Handling", "Data Structures"],
-      color: "from-indigo-500 to-blue-600"
+      description: "Pharmacy management system with inventory, sales, prescription handling, and compliance tracking.",
+      tech: ["Python", "Django", "PostgreSQL"],
+      color: "from-pink-500 to-rose-500",
+      github: "https://github.com/Iftida-Hasan-Alif/PharmAxis",
+      demo: null,
+      pitchDeck: null,
+      screenshots: [
+        { src: "/images/projects/pharmaxis.svg", label: "Pharmacy Dashboard", device: "desktop" },
+      ],
+      features: [
+        "Prescription management & verification",
+        "Batch-wise inventory with expiry tracking",
+        "Drug interaction warnings",
+        "DGDA compliance & reporting",
+        "Supplier management & purchase orders",
+        "Patient history & loyalty program",
+        "Automated reorder points",
+        "Integration with POS hardware"
+      ]
+    },
+    {
+      id: 7,
+      title: "DahuaAI",
+      category: "analysis",
+      description: "AI-powered video analytics integration with Dahua cameras for smart surveillance.",
+      tech: ["Python", "OpenCV", "AI/ML"],
+      color: "from-red-500 to-orange-500",
+      github: "https://github.com/Iftida-Hasan-Alif/DahuaAI",
+      demo: null,
+      pitchDeck: null,
+      screenshots: [
+        { src: "/images/projects/dahuaai.svg", label: "AI Analytics Dashboard", device: "desktop" },
+      ],
+      features: [
+        "Real-time object detection (person, vehicle, face)",
+        "Dahua camera SDK integration",
+        "Custom AI model training pipeline",
+        "Alert system (Telegram, Email, Webhook)",
+        "Heatmaps & dwell time analytics",
+        "ANPR (License plate recognition)",
+        "Privacy-compliant face blurring",
+        "Multi-camera centralized management"
+      ]
+    },
+    {
+      id: 8,
+      title: "Telegram Video Bot",
+      category: "app",
+      description: "Telegram bot for video processing, downloading, and format conversion with queue management.",
+      tech: ["Python", "Telegram Bot API", "FFmpeg"],
+      color: "from-cyan-500 to-blue-500",
+      github: "https://github.com/Iftida-Hasan-Alif/telegram-video-bot",
+      demo: null,
+      pitchDeck: null,
+      screenshots: [
+        { src: "/images/projects/telegram-bot.svg", label: "Bot Interface", device: "mobile" },
+      ],
+      features: [
+        "Video download from 50+ sites (yt-dlp)",
+        "Format conversion (MP4, WebM, MKV, GIF)",
+        "Compression with quality presets",
+        "Queue management with progress tracking",
+        "Batch processing support",
+        "User rate limiting & quotas",
+        "Inline query support",
+        "Docker-ready deployment"
+      ]
+    },
+    {
+      id: 9,
+      title: "Remote-Management Android Agent",
+      category: "app",
+      description: "Android agent for remote device management, monitoring, and control via centralized dashboard.",
+      tech: ["Kotlin", "Android", "WebSocket", "REST API"],
+      color: "from-green-500 to-emerald-500",
+      github: "https://github.com/Iftida-Hasan-Alif/Remote-Management",
+      demo: null,
+      pitchDeck: null,
+      screenshots: [
+        { src: "/images/projects/remote-agent.svg", label: "Agent Dashboard", device: "mobile" },
+      ],
+      features: [
+        "Persistent background service with WorkManager",
+        "Real-time screen streaming (MediaProjection)",
+        "Remote shell & command execution",
+        "GPS tracking & geofencing",
+        "App usage statistics & blocking",
+        "File manager with upload/download",
+        "Keylogger & clipboard monitoring (opt-in)",
+        "Stealth mode with hidden icon",
+        "End-to-end encrypted WebSocket communication"
+      ]
+    },
+    {
+      id: 10,
+      title: "Portfolio Website",
+      category: "web",
+      description: "Modern responsive portfolio built with React, Vite, and Tailwind CSS. Dark theme with glassmorphism, animations, and project showcase.",
+      tech: ["React", "Vite", "Tailwind CSS", "Lucide React"],
+      color: "from-violet-500 to-purple-500",
+      github: "https://github.com/Iftida-Hasan-Alif/iftidahasan.github.io",
+      demo: "https://iftidahasan.github.io",
+      pitchDeck: null,
+      screenshots: [
+        { src: "/images/projects/portfolio.svg", label: "Portfolio Hero", device: "desktop" },
+      ],
+      features: [
+        "Dark theme with violet/fuchsia accents",
+        "Glassmorphism cards & animated backgrounds",
+        "Bento grid layout for About/Skills",
+        "Filterable project gallery with modal detail",
+        "Typing animation & smooth scrolling",
+        "Responsive: mobile, tablet, desktop",
+        "Contact form with validation",
+        "SEO optimized with meta tags"
+      ]
+    },
+    {
+      id: 11,
+      title: "TexRP — Offline-First Retail ERP",
+      category: "system",
+      description: "Bangladesh's offline-first, Mushak-native retail ERP with POS, inventory, double-entry GL, HR & payroll. Works through internet outages, auto-generates VAT reports, supports bKash/Nagad. Pilot-ready with 90-day Mirpur validation plan.",
+      tech: ["React", "FastAPI", "PostgreSQL", "Dexie.js", "SQLAlchemy 2.0", "Tailwind CSS", "TypeScript"],
+      color: "from-teal-500 to-cyan-500",
+      github: "https://github.com/Iftida-Hasan-Alif/TexRP",
+      demo: null,
+      pitchDeck: "texrp.html",
+      screenshots: [
+        { src: "/images/projects/texrp-dashboard.png", label: "Main Dashboard", device: "desktop" },
+        { src: "/images/projects/texrp-dashboard-dark.png", label: "Dark Mode Dashboard", device: "desktop" },
+        { src: "/images/projects/texrp-pos.png", label: "POS Interface", device: "desktop" },
+        { src: "/images/projects/texrp-pos-dark.png", label: "POS Dark Mode", device: "desktop" },
+        { src: "/images/projects/texrp-inventory.png", label: "Inventory Management", device: "desktop" },
+        { src: "/images/projects/texrp-ledger.png", label: "General Ledger", device: "desktop" },
+        { src: "/images/projects/texrp-reports.png", label: "Reports & VAT", device: "desktop" },
+      ],
+      features: [
+        "Offline-first with Dexie.js (IndexedDB) + 3-way sync",
+        "Mushak 6.3/9.1 VAT compliance (NBR Bangladesh)",
+        "Double-entry General Ledger with auto-balancing",
+        "Multi-outlet inventory with stock transfers",
+        "HR & Payroll with Bangladesh labor law compliance",
+        "bKash, Nagad, Card, Cash - multi-wallet POS",
+        "Bengali-first UI with Banglish/English toggle",
+        "Role-based access (Owner, Accountant, Cashier, Manager)",
+        "Automated VAT return generation (Mushak 9.1)",
+        "Subscription gating with Stripe/bKash billing",
+        "Real-time sync <30 seconds when online",
+        "Conflict resolution with clock-skew detection"
+      ]
     }
   ];
 
   const timelineData = [
     {
       type: "experience",
-      role: "Intern",
+      role: "Software Developer Intern",
       org: "TechNova Solutions",
-      period: "Summer 2023",
-      desc: "Developed web applications using Python and JavaScript, collaborating with senior developers to deliver high-quality software solutions.",
+      period: "Jan 2024 – Jun 2024",
+      desc: "Engineered core inventory and billing system features using Python and SQLite. Improved performance by optimizing SQL queries and adding database indexing. Revamped front-end layouts for smoother user workflow. Worked in an Agile team using Git.",
       icon: <Briefcase size={20} className="text-emerald-400" />
     },
     {
+      type: "experience",
+      role: "Freelance Data Entry & Office Automation",
+      org: "Fiverr",
+      period: "2023 – Present",
+      desc: "Delivered accurate, on-time spreadsheet and document work for international clients. Automated repetitive tasks using Python scripts and office tools.",
+      icon: <Laptop size={20} className="text-blue-400" />
+    },
+    {
       type: "education",
-      role: "Computer Science & Engineering",
-      org: "Daffodil International University",
-      period: "Expected 2026",
-      desc: "Specializing in Software Engineering and Intelligent Systems. Active member of the Computer Club.",
+      role: "B.Sc. in Computer Science & Engineering",
+      org: "Daffodil International University, Dhaka",
+      period: "2022 – 2026",
+      desc: "Specializing in Software Engineering. Built projects in Python, Java, Android, and web technologies. Active in university tech community.",
       icon: <BookOpen size={20} className="text-blue-400" />
+    },
+    {
+      type: "education",
+      role: "HSC",
+      org: "Jessore Board Govt. Model School & College",
+      period: "2019 – 2021",
+      desc: "Science group. Strong foundation in mathematics and physics.",
+      icon: <Award size={20} className="text-amber-400" />
+    },
+    {
+      type: "education",
+      role: "SSC",
+      org: "Jessore Board Govt. Model School & College",
+      period: "2017 – 2019",
+      desc: "Science group. Early exposure to programming concepts.",
+      icon: <Award size={20} className="text-amber-400" />
     }
   ];
 
@@ -203,16 +774,34 @@ const Portfolio = () => {
       degree: "B.Sc. in Computer Science & Engineering",
       school: "Daffodil International University",
       location: "Dhaka, Bangladesh",
-      year: "Expected 2026"
+      year: "2022 – 2026"
+    },
+    {
+      degree: "HSC (Science)",
+      school: "Jessore Board Govt. Model School & College",
+      location: "Jessore, Bangladesh",
+      year: "2019 – 2021"
+    },
+    {
+      degree: "SSC (Science)",
+      school: "Jessore Board Govt. Model School & College",
+      location: "Jessore, Bangladesh",
+      year: "2017 – 2019"
     }
   ];
 
   const experience = [
     {
-      role: "Software Development Intern",
+      role: "Software Developer Intern",
       company: "TechNova Solutions",
-      period: "Summer 2023",
-      desc: "Developed web applications using Python and JavaScript, collaborating with senior developers to deliver high-quality software solutions."
+      period: "Jan 2024 – Jun 2024",
+      desc: "Engineered core inventory and billing system features using Python and SQLite. Improved performance by optimizing SQL queries and adding database indexing. Revamped front-end layouts for smoother user workflow. Worked in an Agile team using Git."
+    },
+    {
+      role: "Freelance Data Entry & Office Automation",
+      company: "Fiverr",
+      period: "2023 – Present",
+      desc: "Delivered accurate, on-time spreadsheet and document work for international clients. Automated repetitive tasks using Python scripts and office tools."
     }
   ];
 
@@ -223,7 +812,7 @@ const Portfolio = () => {
 
   const filteredProjects = activeTab === 'all'
     ? projects
-    : projects.filter(p => p.category === activeTab || (activeTab === 'web' && (p.category === 'web' || p.category === 'app')));
+    : projects.filter(p => p.category === activeTab);
 
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-200 font-sans selection:bg-violet-500/30 selection:text-violet-200 overflow-x-hidden relative">
@@ -293,14 +882,16 @@ const Portfolio = () => {
             {/* Social Icons */}
             <div className="flex items-center gap-6 pt-8">
               {[
-                { icon: <Facebook size={24} />, href: "#" },
-                { icon: <Linkedin size={24} />, href: "#" },
-                { icon: <Instagram size={24} />, href: "#" },
-                { icon: <Github size={24} />, href: "#" }
+                { icon: <Github size={24} />, href: personalInfo.github },
+                { icon: <Linkedin size={24} />, href: personalInfo.linkedin },
+                { icon: <Mail size={24} />, href: `mailto:${personalInfo.email}` },
+                { icon: <ExternalLink size={24} />, href: personalInfo.portfolio }
               ].map((social, i) => (
                 <a
                   key={i}
                   href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="text-zinc-400 hover:text-white transition-all duration-500 hover:rotate-[360deg] transform"
                 >
                   {social.icon}
@@ -459,7 +1050,7 @@ const Portfolio = () => {
             </div>
 
             <div className="flex p-1.5 bg-zinc-900 border border-zinc-800 rounded-xl backdrop-blur-sm">
-              {['all', 'web', 'analysis', 'system'].map((tab) => (
+              {['all', 'web', 'app', 'system', 'analysis'].map((tab) => (
                 <button
                   key={tab}
                   onClick={() => setActiveTab(tab)}
@@ -468,7 +1059,7 @@ const Portfolio = () => {
                     : 'text-zinc-500 hover:text-zinc-300 hover:bg-zinc-800/50'
                     }`}
                 >
-                  {tab === 'web' ? 'Web & App' : tab}
+                  {tab === 'web' ? 'Web & App' : tab === 'app' ? 'Mobile' : tab}
                 </button>
               ))}
             </div>
@@ -476,26 +1067,64 @@ const Portfolio = () => {
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
             {filteredProjects.map((project) => (
-              <div key={project.id} className="group relative bg-zinc-900 border border-zinc-800 rounded-3xl overflow-hidden hover:border-zinc-700 transition-all hover:shadow-2xl hover:shadow-violet-900/10 flex flex-col hover:-translate-y-2 duration-300">
+              <article
+                key={project.id}
+                className="group relative bg-zinc-900 border border-zinc-800 rounded-3xl overflow-hidden hover:border-zinc-700 transition-all hover:shadow-2xl hover:shadow-violet-900/10 flex flex-col hover:-translate-y-2 duration-300 cursor-pointer"
+                onClick={() => setSelectedProject(project)}
+                onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && setSelectedProject(project)}
+                tabIndex={0}
+                role="button"
+                aria-label={`View ${project.title} details`}
+              >
                 <div className={`h-2 bg-gradient-to-r ${project.color} w-full opacity-80 group-hover:opacity-100 transition-opacity`}></div>
-                <div className="p-8 flex-1 flex flex-col">
-                  <div className="flex justify-between items-start mb-6">
+                <div className="p-8 flex-1 flex flex-col relative">
+                  {/* Hover overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/90 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-t-3xl pointer-events-none flex items-end justify-center p-8">
+                    <span className="px-4 py-2 rounded-xl bg-white/10 backdrop-blur-sm border border-white/10 text-white text-sm font-medium flex items-center gap-2">
+                      <Maximize2 size={16} /> View Details
+                    </span>
+                  </div>
+
+                  <div className="flex justify-between items-start mb-6 relative z-10">
                     <div className={`p-3 rounded-2xl bg-gradient-to-br ${project.color} bg-opacity-10 bg-clip-border shadow-inner`}>
                       <Code2 className="text-white drop-shadow-md" size={24} />
                     </div>
-                    <a href="#" className="p-2 rounded-full hover:bg-zinc-800 transition-colors">
-                      <ExternalLink size={20} className="text-zinc-600 group-hover:text-white transition-colors" />
-                    </a>
+                    <div className="flex gap-2">
+                      {project.github && (
+                        <a
+                          href={project.github}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="p-2 rounded-full hover:bg-zinc-800 transition-colors"
+                          title="View on GitHub"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <Github size={20} className="text-zinc-600 group-hover:text-white transition-colors" />
+                        </a>
+                      )}
+                      {project.demo && (
+                        <a
+                          href={project.demo}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="p-2 rounded-full hover:bg-zinc-800 transition-colors"
+                          title="Live Demo"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <ExternalLink size={20} className="text-zinc-600 group-hover:text-white transition-colors" />
+                        </a>
+                      )}
+                    </div>
                   </div>
 
-                  <h3 className="text-xl font-bold text-white mb-3 group-hover:text-violet-400 transition-colors font-heading">
+                  <h3 className="text-xl font-bold text-white mb-3 group-hover:text-violet-400 transition-colors font-heading relative z-10">
                     {project.title}
                   </h3>
-                  <p className="text-zinc-400 mb-6 text-sm leading-relaxed flex-1 font-light">
+                  <p className="text-zinc-400 mb-6 text-sm leading-relaxed flex-1 font-light relative z-10">
                     {project.description}
                   </p>
 
-                  <div className="flex flex-wrap gap-2 mt-auto pt-6 border-t border-zinc-800/50">
+                  <div className="flex flex-wrap gap-2 mt-auto pt-6 border-t border-zinc-800/50 relative z-10">
                     {project.tech.map((t, i) => (
                       <span key={i} className="text-xs font-medium px-3 py-1.5 rounded-lg bg-zinc-800/50 text-zinc-300 border border-zinc-700/50">
                         {t}
@@ -503,7 +1132,7 @@ const Portfolio = () => {
                     ))}
                   </div>
                 </div>
-              </div>
+              </article>
             ))}
           </div>
         </div>
@@ -635,13 +1264,16 @@ const Portfolio = () => {
           <div className="pt-8 border-t border-zinc-900 flex flex-col md:flex-row justify-between items-center gap-4 text-zinc-500 text-sm">
             <p>&copy; {personalInfo.copyrightYear} {personalInfo.name}. All rights reserved.</p>
             <div className="flex gap-8">
-              <a href="#" className="hover:text-white transition-colors">GitHub</a>
-              <a href="#" className="hover:text-white transition-colors">LinkedIn</a>
-              <a href="#" className="hover:text-white transition-colors">Fiverr</a>
+              <a href={personalInfo.github} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">GitHub</a>
+              <a href={personalInfo.linkedin} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">LinkedIn</a>
+              <a href="https://fiverr.com" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Fiverr</a>
             </div>
           </div>
         </div>
       </footer>
+
+      {/* Project Detail Modal */}
+      <ProjectDetailModal project={selectedProject} onClose={() => setSelectedProject(null)} />
 
       {/* Scroll To Top Button */}
       <button
