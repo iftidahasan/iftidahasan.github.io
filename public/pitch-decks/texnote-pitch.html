@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#070d19">
+<title>TexNote — Smart Khata | Pitch Deck</title>
+<style>
+:root{
+  --bg:#070d19;--panel:#0d1728;--panel2:#111f33;--line:rgba(148,163,184,.18);
+  --text:#f2f6fc;--muted:#9aaac0;--cyan:#4dd9d0;--amber:#f4bd62;
+  --green:#65d6a5;--red:#ff8585;--max:1160px;
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-snap-type:y mandatory}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 80% 10%,rgba(77,217,208,.09),transparent 34%),radial-gradient(ellipse at 8% 85%,rgba(244,189,98,.06),transparent 30%);z-index:-1}
+.slide{min-height:100svh;scroll-snap-align:start;display:flex;align-items:center;padding:74px 7vw 78px;position:relative;border-bottom:1px solid rgba(148,163,184,.08)}
+.inner{width:min(100%,var(--max));margin:auto}
+.eyebrow{color:var(--cyan);font-size:.76rem;letter-spacing:.18em;text-transform:uppercase;font-weight:800;margin-bottom:20px}
+h1{font-size:clamp(3.6rem,9vw,7.6rem);line-height:.92;letter-spacing:-.075em;margin:0 0 26px;font-weight:850}
+h2{font-size:clamp(2.25rem,5vw,4.5rem);line-height:1.02;letter-spacing:-.055em;margin:0 0 34px;max-width:950px}
+h3{font-size:1.12rem;margin:0 0 10px;letter-spacing:-.02em}
+p{color:var(--muted);font-size:clamp(1rem,1.45vw,1.16rem);line-height:1.65;margin:0}
+.lead{font-size:clamp(1.25rem,2.3vw,1.8rem);line-height:1.45;max-width:760px;color:#dce7f5}
+.accent{color:var(--cyan)}.gold{color:var(--amber)}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:clamp(50px,9vh,100px);color:var(--muted);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase}
+.brand{font-weight:900;color:var(--text);letter-spacing:.14em}
+.pills{display:flex;flex-wrap:wrap;gap:9px;margin-top:34px}
+.pill{border:1px solid var(--line);border-radius:999px;padding:9px 14px;color:#c7d4e5;font-size:.85rem;background:rgba(17,31,51,.55)}
+.meta{display:flex;gap:32px;flex-wrap:wrap;margin-top:64px;padding-top:22px;border-top:1px solid var(--line);font-size:.9rem;color:var(--muted)}
+.meta strong{display:block;color:var(--text);font-size:1rem;margin-bottom:4px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid.two{grid-template-columns:repeat(2,1fr)}
+.card{background:linear-gradient(145deg,rgba(17,31,51,.92),rgba(10,20,35,.88));border:1px solid var(--line);border-radius:20px;padding:24px;min-height:160px}
+.card .num{font-size:2.1rem;font-weight:850;letter-spacing:-.06em;color:var(--cyan);margin-bottom:12px}
+.card p{font-size:.98rem}
+.bigstat{font-size:clamp(3.3rem,7vw,6rem);font-weight:850;letter-spacing:-.07em;line-height:1;color:var(--amber)}
+.statlabel{color:var(--muted);margin-top:8px;font-size:.9rem}
+.split{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center}
+.quote{font-size:clamp(1.6rem,3vw,2.5rem);line-height:1.2;letter-spacing:-.04em;color:#e9f2fb;border-left:3px solid var(--amber);padding-left:24px}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:stretch}
+.step{padding:20px 17px;border:1px solid var(--line);border-radius:16px;background:rgba(13,23,40,.8);position:relative}
+.step b{display:block;color:var(--cyan);font-size:.75rem;letter-spacing:.12em;margin-bottom:16px}
+.step strong{display:block;font-size:1.04rem;margin-bottom:8px}
+.step p{font-size:.88rem}
+.ledger{border:1px solid rgba(77,217,208,.25);background:#0b1727;border-radius:22px;padding:22px;box-shadow:0 22px 70px rgba(0,0,0,.25)}
+.ledger-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;color:var(--muted);font-size:.8rem}
+.balance{font-size:2.7rem;font-weight:850;letter-spacing:-.06em;margin:5px 0 18px}
+.tx{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-top:1px solid var(--line);font-size:.9rem}
+.tx small{display:block;color:var(--muted);margin-top:4px}
+.plus{color:var(--amber);font-weight:750}.minus{color:var(--green);font-weight:750}
+.tag{display:inline-block;padding:6px 10px;border-radius:999px;background:rgba(77,217,208,.1);color:var(--cyan);font-size:.75rem;font-weight:700}
+.timeline{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.timeline .card{min-height:190px}
+.footerline{position:absolute;bottom:26px;left:7vw;right:7vw;display:flex;justify-content:space-between;color:#718198;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase}
+.controls{position:fixed;right:22px;bottom:22px;z-index:10;display:flex;gap:8px}
+.controls button{border:1px solid var(--line);background:#122139;color:var(--text);width:42px;height:42px;border-radius:50%;font-size:1.1rem;cursor:pointer}
+.controls button:hover{border-color:var(--cyan);color:var(--cyan)}
+.progress{position:fixed;top:0;left:0;height:3px;background:var(--cyan);width:0;z-index:20;transition:width .2s}
+.dots{position:fixed;right:30px;top:50%;transform:translateY(-50%);display:grid;gap:10px;z-index:8}
+.dots a{width:6px;height:6px;border-radius:50%;background:#526176;display:block}
+.dots a.active{background:var(--cyan);transform:scale(1.6)}
+.note{font-size:.78rem!important;color:#718198!important;margin-top:18px}
+.cta{display:inline-flex;margin-top:30px;padding:14px 20px;border-radius:12px;background:var(--cyan);color:#06131c;font-weight:850;text-decoration:none}
+@media(max-width:760px){
+ .slide{padding:54px 22px 76px;min-height:100svh}
+ .topline{margin-bottom:55px}.grid,.grid.two,.split,.timeline{grid-template-columns:1fr}
+ .flow{grid-template-columns:repeat(2,1fr)}.dots{display:none}
+ .footerline{left:22px;right:22px}.meta{gap:18px;margin-top:42px}
+ .card{min-height:0}.split{gap:28px}
+}
+@media(max-width:420px){.flow{grid-template-columns:1fr 1fr}.step{padding:15px 12px}.step p{font-size:.82rem}}
+@media print{
+ html{scroll-snap-type:none}body{background:#070d19!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .slide{height:100vh;min-height:0;page-break-after:always;break-after:page}
+ .controls,.dots,.progress{display:none}
+}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<nav class="dots" id="dots" aria-label="Slide navigation"></nav>
+
+<section class="slide" id="1">
+ <div class="inner">
+  <div class="topline"><span class="brand">TEKNIX · PRODUCT PITCH</span><span>SPARK2SHIP · 2026</span></div>
+  <div class="eyebrow">A simpler way to manage shop credit</div>
+  <h1>Tex<span class="accent">Note</span></h1>
+  <p class="lead">Smart Khata for the shops that still run on trust, notebooks, and memory.</p>
+  <div class="pills"><span class="pill">Customer ledger</span><span class="pill">Due tracking</span><span class="pill">Partial payments</span><span class="pill">Bangladesh-first</span></div>
+  <div class="meta">
+   <div><strong>Product</strong>TexNote · Khata module</div>
+   <div><strong>Built by</strong>Md. Iftida Hasan Alif</div>
+   <div><strong>Focus</strong>One finished module, real workflow</div>
+  </div>
+ </div>
+ <div class="footerline"><span>Every Taka Accounted For</span><span>01 / 07</span></div>
+</section>
+
+<section class="slide" id="2">
+ <div class="inner">
+  <div class="eyebrow">01 · The problem</div>
+  <h2>Shop credit is easy to give.<br><span class="gold">Hard to keep track of.</span></h2>
+  <div class="grid">
+   <div class="card"><div class="num">01</div><h3>Paper gets messy</h3><p>Entries are scattered across notebooks, loose pages, and different people's handwriting.</p></div>
+   <div class="card"><div class="num">02</div><h3>Balances get unclear</h3><p>When customers pay in parts, it becomes difficult to know exactly what is still due.</p></div>
+   <div class="card"><div class="num">03</div><h3>Follow-up gets delayed</h3><p>Shopkeepers need a quick, dependable view of who owes what and what changed today.</p></div>
+  </div>
+  <p class="note">The problem framing is based on the TexNote product brief; no market-size or customer-interview statistics are claimed here.</p>
+ </div>
+ <div class="footerline"><span>From notebook to clear ledger</span><span>02 / 07</span></div>
+</section>
+
+<section class="slide" id="3">
+ <div class="inner">
+  <div class="eyebrow">02 · The solution</div>
+  <div class="split">
+   <div>
+    <h2>One customer.<br>One clear balance.</h2>
+    <p class="lead">TexNote turns everyday credit and collections into a simple digital ledger: record a charge, record a payment, and see the outstanding balance.</p>
+    <div class="pills"><span class="pill">Fast entry</span><span class="pill">Payment history</span><span class="pill">Balance clarity</span></div>
+   </div>
+   <div class="ledger">
+    <div class="ledger-head"><span>RAHIM · CUSTOMER LEDGER</span><span class="tag">EXAMPLE</span></div>
+    <div style="color:var(--muted);font-size:.82rem">Outstanding balance</div>
+    <div class="balance">৳500.00</div>
+    <div class="tx"><div>Previous purchase<small>Charge · Today</small></div><span class="plus">+৳850</span></div>
+    <div class="tx"><div>Cash received<small>Partial payment · Today</small></div><span class="minus">−৳350</span></div>
+    <div class="tx"><div><strong>Remaining due</strong><small>Charges − payments</small></div><strong>৳500</strong></div>
+   </div>
+  </div>
+  <p class="note">Illustrative demo figures, not customer transaction data.</p>
+ </div>
+ <div class="footerline"><span>Simple financial truth</span><span>03 / 07</span></div>
+</section>
+
+<section class="slide" id="4">
+ <div class="inner">
+  <div class="eyebrow">03 · The core workflow</div>
+  <h2>Three actions. <span class="accent">No guesswork.</span></h2>
+  <div class="flow">
+   <div class="step"><b>STEP 01</b><strong>Add customer</strong><p>Create a customer profile and open their ledger.</p></div>
+   <div class="step"><b>STEP 02</b><strong>Record a charge</strong><p>Add the amount the customer owes, with a clear entry.</p></div>
+   <div class="step"><b>STEP 03</b><strong>Record payment</strong><p>Accept full or partial payment and update the balance.</p></div>
+   <div class="step"><b>RESULT</b><strong>Know what remains</strong><p>See the current due and the full transaction history.</p></div>
+  </div>
+  <div style="margin-top:38px" class="quote">৳850 due − ৳350 received = <span class="gold">৳500 remaining.</span></div>
+ </div>
+ <div class="footerline"><span>Designed around the shopkeeper's daily routine</span><span>04 / 07</span></div>
+</section>
+
+<section class="slide" id="5">
+ <div class="inner">
+  <div class="eyebrow">04 · Product principles</div>
+  <h2>Built for real-world shop workflows.</h2>
+  <div class="grid two">
+   <div class="card"><div class="num">৳</div><h3>Money stays precise</h3><p>Store monetary values as integer paisa to avoid floating-point rounding errors.</p></div>
+   <div class="card"><div class="num">↔</div><h3>History stays trustworthy</h3><p>Voiding preserves the record instead of silently erasing financial history.</p></div>
+   <div class="card"><div class="num">✓</div><h3>Writes stay consistent</h3><p>Financial changes use database transactions so related records succeed or fail together.</p></div>
+   <div class="card"><div class="num">⌂</div><h3>Lightweight by design</h3><p>A focused retail tool with a PWA shell and a straightforward local database foundation.</p></div>
+  </div>
+  <p class="note">Offline write-and-sync behavior is not claimed as complete; it remains a separately scoped capability.</p>
+ </div>
+ <div class="footerline"><span>Trust is a product feature</span><span>05 / 07</span></div>
+</section>
+
+<section class="slide" id="6">
+ <div class="inner">
+  <div class="eyebrow">05 · Build approach</div>
+  <h2>Small scope. <span class="accent">Solid foundations.</span></h2>
+  <div class="split">
+   <div class="grid">
+    <div class="card"><h3>Frontend</h3><p>Preact · Vite · TypeScript</p></div>
+    <div class="card"><h3>Backend</h3><p>Fastify · TypeScript · Zod</p></div>
+    <div class="card"><h3>Data</h3><p>SQLite · better-sqlite3</p></div>
+    <div class="card"><h3>Quality</h3><p>Domain tests · API tests · validation</p></div>
+   </div>
+   <div>
+    <div class="quote">AI helps accelerate the work. <span class="gold">Engineering discipline</span> keeps the result dependable.</div>
+    <p style="margin-top:22px">Use AI agents for implementation and independent review, with Git checkpoints, explicit scope, and tests around financial invariants.</p>
+   </div>
+  </div>
+ </div>
+ <div class="footerline"><span>AI-assisted · Human-verified</span><span>06 / 07</span></div>
+</section>
+
+<section class="slide" id="7">
+ <div class="inner">
+  <div class="eyebrow">06 · What comes next</div>
+  <h2>Prove the Khata.<br><span class="gold">Then expand.</span></h2>
+  <div class="timeline">
+   <div class="card"><span class="tag">NOW</span><div class="num">01</div><h3>Finish the core</h3><p>Customer records, charges, payments, balance calculation, and transaction history.</p></div>
+   <div class="card"><span class="tag">NEXT</span><div class="num">02</div><h3>Validate the workflow</h3><p>Test partial payments, void history, persistence, responsive screens, and clear error states.</p></div>
+   <div class="card"><span class="tag">LATER</span><div class="num">03</div><h3>Expand carefully</h3><p>Use shop feedback to prioritize reminders, reporting, and other TexNote modules.</p></div>
+  </div>
+  <div style="margin-top:46px">
+   <h2 style="font-size:clamp(2.4rem,5vw,4.3rem);margin-bottom:14px">TexNote</h2>
+   <p class="lead">Every Taka Accounted For.</p>
+   <p style="margin-top:22px">Thank you.</p>
+  </div>
+  <p class="note">Roadmap is a proposed sequence, not a claim that every item is already implemented.</p>
+ </div>
+ <div class="footerline"><span>Md. Iftida Hasan Alif · TekNix</span><span>07 / 07</span></div>
+</section>
+
+<div class="controls">
+ <button id="prev" aria-label="Previous slide">←</button>
+ <button id="next" aria-label="Next slide">→</button>
+</div>
+<script>
+const slides=[...document.querySelectorAll('.slide')];
+const progress=document.getElementById('progress');
+const dots=document.getElementById('dots');
+slides.forEach((s,i)=>{const a=document.createElement('a');a.href='#'+(i+1);a.setAttribute('aria-label','Go to slide '+(i+1));dots.appendChild(a)});
+const links=[...dots.querySelectorAll('a')];
+function current(){let best=0,dist=Infinity;slides.forEach((s,i)=>{const d=Math.abs(s.getBoundingClientRect().top);if(d<dist){dist=d;best=i}});return best}
+function update(){const i=current();progress.style.width=((i+1)/slides.length*100)+'%';links.forEach((a,j)=>a.classList.toggle('active',j===i))}
+function go(i){slides[Math.max(0,Math.min(slides.length-1,i))].scrollIntoView({behavior:'smooth'})}
+document.getElementById('prev').addEventListener('click',()=>go(current()-1));
+document.getElementById('next').addEventListener('click',()=>go(current()+1));
+links.forEach((a,i)=>a.addEventListener('click',e=>{e.preventDefault();go(i)}));
+window.addEventListener('scroll',update,{passive:true});
+window.addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(current()+1)}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(current()-1)}if(e.key==='Home')go(0);if(e.key==='End')go(slides.length-1)});
+update();
+</script>
+</body>
+</html>
