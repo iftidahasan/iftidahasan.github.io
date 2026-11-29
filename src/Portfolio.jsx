@@ -6,7 +6,8 @@ import {
   Image, GitBranch, ArrowUp, MessageSquare, Coffee, Award, Zap,
   Monitor, Smartphone, HardDrive, Facebook, Instagram, Laptop,
   X, Maximize2, Film, Presentation, ChevronLeft, ChevronRight,
-  Monitor as MonitorIcon, Smartphone as SmartphoneIcon, Grid, X as XIcon
+  Monitor as MonitorIcon, Smartphone as SmartphoneIcon, Grid, X as XIcon,
+  Video, Play
 } from 'lucide-react';
 
 import profileImageSrc from './me.jpg';
@@ -16,28 +17,31 @@ const ProjectDetailModal = ({ project, onClose }) => {
   if (!project) return null;
 
   const pitchDeckUrl = project.pitchDeck ? `/pitch-decks/${project.pitchDeck}` : null;
-  
+
   // Get screenshots for this project
   const screenshots = project.screenshots || [];
+  const videoUrl = project.video || null;
+  const videoThumbnail = project.videoThumbnail || null;
   const [currentIndex, setCurrentIndex] = useState(0);
   const [viewMode, setViewMode] = useState('desktop'); // 'desktop' | 'mobile' | 'gallery'
-  
+  const [isVideoPlaying, setIsVideoPlaying] = useState(false);
+
   const currentScreenshot = screenshots[currentIndex];
-  
+
   const goToPrevious = useCallback(() => {
     setCurrentIndex(prev => (prev - 1 + screenshots.length) % screenshots.length);
   }, [screenshots.length]);
-  
+
   const goToNext = useCallback(() => {
     setCurrentIndex(prev => (prev + 1) % screenshots.length);
   }, [screenshots.length]);
-  
+
   const handleKeyDown = useCallback((e) => {
     if (e.key === 'ArrowLeft') goToPrevious();
     if (e.key === 'ArrowRight') goToNext();
     if (e.key === 'Escape') onClose();
   }, [goToPrevious, goToNext, onClose]);
-  
+
   useEffect(() => {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
@@ -45,6 +49,7 @@ const ProjectDetailModal = ({ project, onClose }) => {
 
   // Auto-set first screenshot as default if no screenshots defined
   const hasScreenshots = screenshots.length > 0;
+  const hasVideo = !!videoUrl;
   const fallbackScreenshot = `/images/projects/${project.screenshot || project.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.svg`;
 
   return (
@@ -96,18 +101,75 @@ const ProjectDetailModal = ({ project, onClose }) => {
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-6 space-y-6">
-          {/* Screenshot Gallery / Viewer */}
+          {/* Video & Screenshot Gallery / Viewer */}
           <div className="space-y-4">
-            {viewMode === 'gallery' && hasScreenshots && screenshots.length > 1 ? (
+            {/* Video Player (if available) */}
+            {hasVideo && (
+              <div className="relative rounded-2xl overflow-hidden bg-zinc-900 border border-zinc-800 aspect-video">
+                <video
+                  src={videoUrl}
+                  poster={videoThumbnail || (currentScreenshot?.src) || fallbackScreenshot}
+                  controls
+                  className="w-full h-full"
+                  onPlay={() => setIsVideoPlaying(true)}
+                  onPause={() => setIsVideoPlaying(false)}
+                  preload="metadata"
+                />
+                {!isVideoPlaying && videoThumbnail && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-zinc-900/50 z-10">
+                    <button
+                      onClick={() => {
+                        const video = document.querySelector('video');
+                        if (video) video.play();
+                      }}
+                      className="p-4 rounded-full bg-white/20 backdrop-blur-sm border border-white/10 text-white hover:bg-white/30 transition-colors"
+                      aria-label="Play video"
+                    >
+                      <Play size={48} />
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {viewMode === 'gallery' && (hasScreenshots || hasVideo) && screenshots.length > 0 ? (
               // Gallery Grid View
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {/* Video thumbnail in gallery */}
+                {hasVideo && (
+                  <button
+                    key="video"
+                    onClick={() => setCurrentIndex(-1)} // -1 = video
+                    className={`relative aspect-video rounded-2xl overflow-hidden bg-zinc-900 border border-zinc-800 transition-all ${
+                      currentIndex === -1
+                        ? 'ring-2 ring-violet-500 scale-[1.02] z-10'
+                        : 'hover:ring-1 ring-zinc-700'
+                    }`}
+                    aria-label="View Promotional Video"
+                  >
+                    <img
+                      src={videoThumbnail || screenshots[0]?.src || fallbackScreenshot}
+                      alt="Promotional Video"
+                      className="w-full h-full object-cover opacity-90"
+                      loading="lazy"
+                    />
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/40">
+                      <Video className="text-white text-4xl" />
+                    </div>
+                    <div className="absolute bottom-0 left-0 right-0 p-3 bg-gradient-to-t from-black/80 to-transparent">
+                      <span className="text-white text-sm font-medium flex items-center gap-2">
+                        <Video size={14} /> Promotional Video
+                      </span>
+                    </div>
+                  </button>
+                )}
                 {screenshots.map((screenshot, index) => (
                   <button
                     key={screenshot.src}
                     onClick={() => setCurrentIndex(index)}
                     className={`relative aspect-video rounded-2xl overflow-hidden bg-zinc-900 border border-zinc-800 transition-all ${
-                      index === currentIndex 
-                        ? 'ring-2 ring-violet-500 scale-[1.02] z-10' 
+                      index === currentIndex
+                        ? 'ring-2 ring-violet-500 scale-[1.02] z-10'
                         : 'hover:ring-1 ring-zinc-700'
                     }`}
                     aria-label={`View ${screenshot.label || `Screenshot ${index + 1}`}`}
@@ -135,30 +197,50 @@ const ProjectDetailModal = ({ project, onClose }) => {
               // Single View (Desktop or Mobile)
               <div className="relative">
                 {/* Navigation Arrows */}
-                {hasScreenshots && screenshots.length > 1 && (
+                {(hasScreenshots && screenshots.length > 1) && (
                   <>
                     <button
-                      onClick={goToPrevious}
+                      onClick={() => {
+                        if (currentIndex === -1) {
+                          // At video, go to last screenshot
+                          setCurrentIndex(screenshots.length - 1);
+                        } else if (currentIndex === 0 && hasVideo) {
+                          // At first screenshot, go to video
+                          setCurrentIndex(-1);
+                        } else {
+                          setCurrentIndex(prev => (prev - 1 + (hasVideo ? screenshots.length + 1 : screenshots.length)) % (hasVideo ? screenshots.length + 1 : screenshots.length));
+                        }
+                      }}
                       className="absolute left-4 top-1/2 -translate-y-1/2 z-20 p-3 rounded-full bg-zinc-900/80 border border-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
-                      aria-label="Previous screenshot"
+                      aria-label={currentIndex === -1 ? "View last screenshot" : currentIndex === 0 && hasVideo ? "View video" : "Previous screenshot"}
                     >
                       <ChevronLeft size={24} />
                     </button>
                     <button
-                      onClick={goToNext}
+                      onClick={() => {
+                        if (currentIndex === -1 && screenshots.length > 0) {
+                          // At video, go to first screenshot
+                          setCurrentIndex(0);
+                        } else if (currentIndex === screenshots.length - 1 && hasVideo) {
+                          // At last screenshot, go to video
+                          setCurrentIndex(-1);
+                        } else {
+                          setCurrentIndex(prev => (prev + 1) % (hasVideo ? screenshots.length + 1 : screenshots.length));
+                        }
+                      }}
                       className="absolute right-4 top-1/2 -translate-y-1/2 z-20 p-3 rounded-full bg-zinc-900/80 border border-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
-                      aria-label="Next screenshot"
+                      aria-label={currentIndex === -1 ? "View first screenshot" : currentIndex === screenshots.length - 1 && hasVideo ? "View video" : "Next screenshot"}
                     >
                       <ChevronRight size={24} />
                     </button>
                   </>
                 )}
-                
-                {/* Screenshot Container */}
-                <div 
+
+                {/* Video or Screenshot Container */}
+                <div
                   className={`relative rounded-2xl overflow-hidden bg-zinc-900 border border-zinc-800 transition-all duration-300 ${
-                    viewMode === 'mobile' 
-                      ? 'max-w-xs mx-auto aspect-[9/19.5]' 
+                    viewMode === 'mobile'
+                      ? 'max-w-xs mx-auto aspect-[9/19.5]'
                       : 'aspect-video'
                   }`}
                   style={viewMode === 'mobile' ? { boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 0 10px #18181b, 0 0 0 12px #27272a' } : {}}
@@ -166,34 +248,72 @@ const ProjectDetailModal = ({ project, onClose }) => {
                   {viewMode === 'mobile' && (
                     <div className="absolute top-3 left-1/2 -translate-x-1/2 w-20 h-1.5 bg-zinc-800 rounded-full z-10" />
                   )}
-                  <img
-                    src={currentScreenshot?.src || fallbackScreenshot}
-                    alt={currentScreenshot?.label || `${project.title} screenshot`}
-                    className="w-full h-full object-cover opacity-90"
-                    onError={(e) => { e.target.src = '/images/projects/placeholder.svg'; }}
-                  />
-                  {currentScreenshot && (
+
+                  {currentIndex === -1 && hasVideo ? (
+                    // Video Player
+                    <video
+                      src={videoUrl}
+                      poster={videoThumbnail || screenshots[0]?.src || fallbackScreenshot}
+                      controls
+                      className="w-full h-full"
+                      onPlay={() => setIsVideoPlaying(true)}
+                      onPause={() => setIsVideoPlaying(false)}
+                      preload="metadata"
+                    />
+                  ) : (
+                    // Screenshot Image
+                    <img
+                      src={currentScreenshot?.src || fallbackScreenshot}
+                      alt={currentScreenshot?.label || `${project.title} screenshot`}
+                      className="w-full h-full object-cover opacity-90"
+                      onError={(e) => { e.target.src = '/images/projects/placeholder.svg'; }}
+                    />
+                  )}
+
+                  {(currentScreenshot || (currentIndex === -1 && hasVideo)) && (
                     <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between">
-                      <span className="text-white text-sm font-medium bg-black/50 px-3 py-1.5 rounded-lg">{currentScreenshot.label}</span>
+                      <span className="text-white text-sm font-medium bg-black/50 px-3 py-1.5 rounded-lg">
+                        {currentIndex === -1
+                          ? '🎬 Promotional Video'
+                          : currentScreenshot.label
+                        }
+                      </span>
                       <span className={`px-3 py-1.5 rounded-lg text-xs font-medium ${
-                        currentScreenshot.device === 'mobile' ? 'bg-blue-500/90' : 'bg-emerald-500/90'
+                        currentIndex === -1 ? 'bg-violet-500/90' :
+                        currentScreenshot?.device === 'mobile' ? 'bg-blue-500/90' : 'bg-emerald-500/90'
                       }`}>
-                        {currentScreenshot.device === 'mobile' ? 'Mobile View' : 'Desktop View'}
+                        {currentIndex === -1
+                          ? 'Video'
+                          : currentScreenshot?.device === 'mobile' ? 'Mobile View' : 'Desktop View'}
                       </span>
                     </div>
                   )}
                 </div>
-                
+
                 {/* Thumbnail Navigator */}
-                {hasScreenshots && screenshots.length > 1 && viewMode !== 'gallery' && (
+                {(hasScreenshots && screenshots.length > 1) && viewMode !== 'gallery' && (
                   <div className="flex justify-center gap-2 mt-4">
+                    {hasVideo && (
+                      <button
+                        key="video-thumb"
+                        onClick={() => setCurrentIndex(-1)}
+                        className={`w-16 h-9 rounded-lg overflow-hidden border-2 transition-all flex items-center justify-center ${
+                          currentIndex === -1
+                            ? 'border-violet-500 ring-2 ring-violet-500/50'
+                            : 'border-zinc-800 hover:border-zinc-700'
+                        }`}
+                        aria-label="Go to video"
+                      >
+                        <Video className="text-white text-xl" />
+                      </button>
+                    )}
                     {screenshots.map((screenshot, index) => (
                       <button
                         key={screenshot.src}
                         onClick={() => setCurrentIndex(index)}
                         className={`w-16 h-9 rounded-lg overflow-hidden border-2 transition-all ${
-                          index === currentIndex 
-                            ? 'border-violet-500 ring-2 ring-violet-500/50' 
+                          index === currentIndex
+                            ? 'border-violet-500 ring-2 ring-violet-500/50'
                             : 'border-zinc-800 hover:border-zinc-700'
                         }`}
                         aria-label={`Go to ${screenshot.label || `screenshot ${index + 1}`}`}
@@ -698,8 +818,10 @@ const Portfolio = () => {
       tech: ["React", "FastAPI", "PostgreSQL", "Dexie.js", "SQLAlchemy 2.0", "Tailwind CSS", "TypeScript"],
       color: "from-teal-500 to-cyan-500",
       github: "https://github.com/Iftida-Hasan-Alif/TexRP",
-      demo: null,
+      demo: "https://iftidahasan.github.io/TexRP",
       pitchDeck: "texrp.html",
+      video: "/videos/texrp-promo.mp4",
+      videoThumbnail: "/images/videos/texrp-promo-thumb.png",
       screenshots: [
         { src: "/images/projects/texrp-dashboard.png", label: "Main Dashboard", device: "desktop" },
         { src: "/images/projects/texrp-dashboard-dark.png", label: "Dark Mode Dashboard", device: "desktop" },

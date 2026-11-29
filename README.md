@@ -9,9 +9,10 @@ A modern, responsive, and interactive portfolio website built with **React**, **
 - **Modern UI/UX**: Dark theme with violet/fuchsia accents, glassmorphism cards, and animated backgrounds.
 - **Responsive Design**: Fully optimized for desktop, tablet, and mobile devices.
 - **Bento Grid Layout**: Stylish layout for the "About Me" and "Skills" sections.
-- **Project Showcase**: Filterable project gallery (Web, App, Analysis, System).
+- **Project Showcase**: Filterable project gallery (Web, App, Analysis, System) with **video support** in project modals.
 - **Interactive Elements**: Typing effects, hover animations, and smooth scrolling.
 - **Contact Form**: Integrated contact form UI.
+- **Video Integration**: Promotional videos play inline in project detail modals (see TexRP project).
 
 ## 🛠️ Tech Stack
 
