@@ -845,6 +845,35 @@ const Portfolio = () => {
         "Real-time sync <30 seconds when online",
         "Conflict resolution with clock-skew detection"
       ]
+    },
+    {
+      id: 12,
+      title: "ASF ERP — Retail POS & Accounting System",
+      category: "system",
+      description: "Full-featured retail ERP with POS, inventory, double-entry accounting, customer/supplier management, shipments (Steadfast/Packzy), COD auto-collection, AI-powered Telegram bot team (Accountant/Sales/Ops), and automated GitHub backups. Running live at a local business with 100+ daily transactions.",
+      tech: ["Python", "Flask", "SQLite", "JavaScript", "Telegram Bot API", "Gemini AI"],
+      color: "from-emerald-500 to-teal-500",
+      github: "https://github.com/Iftida-Hasan-Alif/Asf_Erp",
+      demo: null,
+      pitchDeck: null,
+      screenshots: [
+        { src: "/images/projects/asf-erp-desktop.png", label: "ERP Dashboard", device: "desktop" },
+        { src: "/images/projects/asf-erp-mobile.png", label: "Mobile POS", device: "mobile" },
+      ],
+      features: [
+        "POS with multi-payment (Cash, bKash, Nagad, Card, COD)",
+        "Double-entry General Ledger with auto-balancing",
+        "Inventory with WAC costing & stock transfers",
+        "Customer/Supplier management with credit tracking",
+        "Steadfast & Packzy shipment integration with COD",
+        "Auto COD calculation (weight, district, courier rates)",
+        "COD auto-collection on delivery confirmation",
+        "AI Employee Team (Telegram): Accountant, Sales, Ops bots",
+        "Automated daily GitHub backups (xz compressed)",
+        "Day closing with cash variance → ledger posting",
+        "Mushak VAT compliance ready",
+        "Role-based access control"
+      ]
     }
   ];
 
