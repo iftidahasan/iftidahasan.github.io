@@ -40,7 +40,7 @@ import {
 
 const containerClass = 'max-w-6xl mx-auto px-4 sm:px-6';
 const cardClass =
-  'bg-zinc-900/60 border border-white/10 rounded-2xl p-6 hover:border-white/20 transition-colors';
+  'glass-card p-6 hover:border-white/20 transition-colors';
 const sectionClass = 'border-t border-white/10 py-14 md:py-16 scroll-mt-16';
 
 const sectionIcons = {
@@ -185,7 +185,7 @@ const Portfolio = () => {
 
   return (
     <div className="bg-zinc-950 text-zinc-200 antialiased selection:bg-white/15 selection:text-white">
-      <header className="sticky top-0 z-50 border-b border-white/10 bg-zinc-950/80 backdrop-blur-md">
+      <header className="sticky top-0 z-50 border-b border-white/10 bg-zinc-950/80 backdrop-blur-md glass-light">
         <div className={`${containerClass} flex h-16 items-center justify-between`}>
           <button
             type="button"
@@ -211,7 +211,7 @@ const Portfolio = () => {
 
           <a
             href="#contact"
-            className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-3 text-sm font-medium text-zinc-950 transition-colors hover:bg-zinc-200 sm:px-4"
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full glass-button text-sm font-medium text-zinc-950 sm:px-4"
           >
             Let&apos;s Talk
             <ArrowUpRight size={14} />
@@ -259,7 +259,7 @@ const Portfolio = () => {
 
               {/* Name and details on the right */}
               <div className="lg:col-span-7">
-                <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-zinc-900/60 px-3 py-1.5">
+                <div className="inline-flex items-center gap-2 rounded-full glass-light px-3 py-1.5">
                   <span className="relative flex h-1.5 w-1.5">
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                     <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
@@ -289,14 +289,14 @@ const Portfolio = () => {
                 <div className="mt-7 flex flex-wrap items-center gap-3">
                   <a
                     href="#contact"
-                    className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-medium text-zinc-950 transition-colors hover:bg-zinc-200"
+                    className="inline-flex h-11 items-center gap-2 rounded-full glass-button text-sm font-medium text-zinc-950"
                   >
                     Let&apos;s Talk
                     <ArrowUpRight size={16} />
                   </a>
                   <button
                     type="button"
-                    className="inline-flex h-11 items-center gap-2 rounded-full border border-white/10 bg-zinc-900/60 px-5 text-sm font-medium text-zinc-300 transition-colors hover:border-white/20 hover:text-white"
+                    className="inline-flex h-11 items-center gap-2 rounded-full glass-light px-5 text-sm font-medium text-zinc-300 transition-colors hover:border-white/20 hover:text-white"
                   >
                     <Download size={16} />
                     Download CV
@@ -307,7 +307,7 @@ const Portfolio = () => {
                   {stats.map((stat) => (
                     <div
                       key={stat.label}
-                      className="rounded-xl border border-white/10 bg-white/[0.02] px-3 py-3"
+                      className="glass-card px-3 py-3"
                     >
                       <div className="font-mono text-xl font-medium tracking-tight text-white sm:text-2xl">
                         {stat.value}
@@ -439,7 +439,7 @@ const Portfolio = () => {
               title="Featured Projects"
               description="Production systems, product builds, and technical experiments — each opens a detailed case study."
             >
-              <div className="flex w-fit flex-wrap items-center gap-1 rounded-xl border border-white/10 bg-zinc-900/60 p-1">
+              <div className="flex w-fit flex-wrap items-center gap-1 rounded-xl glass-light p-1">
                 {filters.map((tab) => (
                   <button
                     key={tab.key}
@@ -489,7 +489,7 @@ const Portfolio = () => {
                       aria-label={`View ${project.title} details`}
                       className={`${cardClass} group flex cursor-pointer flex-col`}
                     >
-                      <div className="relative aspect-[16/9] overflow-hidden rounded-xl border border-white/10 bg-zinc-950">
+                      <div className="relative aspect-[16/9] overflow-hidden rounded-xl border border-white/10 bg-zinc-950 glass-light">
                         <ProjectPreview
                           project={project}
                           className="h-full w-full object-cover object-top opacity-90 transition duration-500 group-hover:scale-[1.02] group-hover:opacity-100"
@@ -497,10 +497,10 @@ const Portfolio = () => {
                         <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/80 via-zinc-950/10 to-transparent" />
 
                         <div className="absolute left-3 top-3 flex items-center gap-2">
-                          <span className="rounded-md border border-white/10 bg-zinc-950/80 px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-zinc-300 backdrop-blur-sm">
+                          <span className="rounded-md glass-light px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-zinc-300">
                             Flagship
                           </span>
-                          <span className="rounded-md border border-white/10 bg-zinc-950/80 px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-zinc-400 backdrop-blur-sm">
+                          <span className="rounded-md glass-light px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-zinc-400">
                             {categoryLabels[project.category]}
                           </span>
                         </div>
@@ -512,7 +512,7 @@ const Portfolio = () => {
                               target="_blank"
                               rel="noopener noreferrer"
                               onClick={(event) => event.stopPropagation()}
-                              className="rounded-md border border-white/10 bg-zinc-950/80 p-2 text-zinc-300 backdrop-blur-sm transition-colors hover:text-white"
+                              className="rounded-md glass-light p-2 text-zinc-300 transition-colors hover:text-white"
                               aria-label={`${project.title} on GitHub`}
                             >
                               <Github size={14} />
@@ -524,7 +524,7 @@ const Portfolio = () => {
                               target="_blank"
                               rel="noopener noreferrer"
                               onClick={(event) => event.stopPropagation()}
-                              className="rounded-md border border-white/10 bg-zinc-950/80 p-2 text-zinc-300 backdrop-blur-sm transition-colors hover:text-white"
+                              className="rounded-md glass-light p-2 text-zinc-300 transition-colors hover:text-white"
                               aria-label={`${project.title} live demo`}
                             >
                               <ExternalLink size={14} />
@@ -551,13 +551,13 @@ const Portfolio = () => {
                             {project.tech.slice(0, 4).map((technology) => (
                               <span
                                 key={technology}
-                                className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-zinc-400"
+                                className="rounded-md glass-light px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-zinc-400"
                               >
                                 {technology}
                               </span>
                             ))}
                             {project.tech.length > 4 && (
-                              <span className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+                              <span className="rounded-md glass-light px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-zinc-500">
                                 +{project.tech.length - 4}
                               </span>
                             )}
@@ -609,7 +609,7 @@ const Portfolio = () => {
                         className={`${cardClass} group flex cursor-pointer flex-col`}
                       >
                         <div className="flex items-start justify-between gap-4">
-                          <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-zinc-400 transition-colors group-hover:text-white">
+                          <span className="flex h-9 w-9 items-center justify-center rounded-lg glass-light text-zinc-400 transition-colors group-hover:text-white">
                             <CategoryIcon size={16} />
                           </span>
 
@@ -620,7 +620,7 @@ const Portfolio = () => {
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 onClick={(event) => event.stopPropagation()}
-                                className="rounded-md p-1.5 text-zinc-500 transition-colors hover:bg-white/5 hover:text-white"
+                                className="rounded-md glass-light p-1.5 text-zinc-500 transition-colors hover:bg-white/5 hover:text-white"
                                 aria-label={`${project.title} on GitHub`}
                               >
                                 <Github size={15} />
@@ -632,7 +632,7 @@ const Portfolio = () => {
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 onClick={(event) => event.stopPropagation()}
-                                className="rounded-md p-1.5 text-zinc-500 transition-colors hover:bg-white/5 hover:text-white"
+                                className="rounded-md glass-light p-1.5 text-zinc-500 transition-colors hover:bg-white/5 hover:text-white"
                                 aria-label={`${project.title} live demo`}
                               >
                                 <ExternalLink size={15} />
@@ -663,13 +663,13 @@ const Portfolio = () => {
                           {project.tech.slice(0, 3).map((technology) => (
                             <span
                               key={technology}
-                              className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-zinc-400"
+                              className="rounded-md glass-light px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-zinc-400"
                             >
                               {technology}
                             </span>
                           ))}
                           {project.tech.length > 3 && (
-                            <span className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+                            <span className="rounded-md glass-light px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-zinc-500">
                               +{project.tech.length - 3}
                             </span>
                           )}
@@ -707,7 +707,7 @@ const Portfolio = () => {
                   </blockquote>
 
                   <figcaption className="mt-6 flex items-center gap-3 border-t border-white/10 pt-5">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-sm font-medium text-zinc-300">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-lg glass-light text-sm font-medium text-zinc-300">
                       {testimonial.name.charAt(0)}
                     </span>
                     <span>
@@ -754,7 +754,7 @@ const Portfolio = () => {
                         rel={method.label === 'Location' ? 'noopener noreferrer' : undefined}
                         className="group flex items-center gap-3 py-4"
                       >
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-zinc-400 transition-colors group-hover:text-white">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl glass-light text-zinc-400 transition-colors group-hover:text-white">
                           <Icon size={16} />
                         </span>
                         <span className="min-w-0">
@@ -795,7 +795,7 @@ const Portfolio = () => {
                       placeholder="Your name"
                       value={formData.name}
                       onChange={handleInputChange}
-                      className="mt-2 w-full rounded-xl border border-white/10 bg-zinc-950/60 px-3.5 py-2.5 text-sm text-zinc-200 transition-colors placeholder:text-zinc-600 focus:border-white/25 focus:outline-none focus:ring-1 focus:ring-white/10"
+                      className="mt-2 w-full glass-input text-sm text-zinc-200 transition-colors placeholder:text-zinc-600 focus:border-white/25 focus:outline-none focus:ring-1 focus:ring-white/10"
                     />
                   </label>
 
@@ -810,7 +810,7 @@ const Portfolio = () => {
                       placeholder="you@company.com"
                       value={formData.email}
                       onChange={handleInputChange}
-                      className="mt-2 w-full rounded-xl border border-white/10 bg-zinc-950/60 px-3.5 py-2.5 text-sm text-zinc-200 transition-colors placeholder:text-zinc-600 focus:border-white/25 focus:outline-none focus:ring-1 focus:ring-white/10"
+                      className="mt-2 w-full glass-input text-sm text-zinc-200 transition-colors placeholder:text-zinc-600 focus:border-white/25 focus:outline-none focus:ring-1 focus:ring-white/10"
                     />
                   </label>
                 </div>
@@ -826,7 +826,7 @@ const Portfolio = () => {
                     placeholder="Tell me about your project..."
                     value={formData.message}
                     onChange={handleInputChange}
-                    className="mt-2 w-full resize-none rounded-xl border border-white/10 bg-zinc-950/60 px-3.5 py-2.5 text-sm text-zinc-200 transition-colors placeholder:text-zinc-600 focus:border-white/25 focus:outline-none focus:ring-1 focus:ring-white/10"
+                    className="mt-2 w-full glass-input resize-none text-sm text-zinc-200 transition-colors placeholder:text-zinc-600 focus:border-white/25 focus:outline-none focus:ring-1 focus:ring-white/10"
                   />
                 </label>
 
@@ -837,7 +837,7 @@ const Portfolio = () => {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-white px-5 text-sm font-medium text-zinc-950 transition-colors hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="inline-flex h-10 items-center justify-center gap-2 rounded-full glass-button text-sm font-medium text-zinc-950 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {isSubmitting ? (
                       'Sending...'
@@ -855,7 +855,7 @@ const Portfolio = () => {
         </section>
       </main>
 
-      <footer className="border-t border-white/10">
+      <footer className="border-t border-white/10 glass-light">
         <div
           className={`${containerClass} flex flex-col items-center justify-between gap-4 py-6 sm:flex-row`}
         >

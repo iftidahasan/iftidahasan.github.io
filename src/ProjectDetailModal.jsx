@@ -95,14 +95,14 @@ const ProjectDetailModal = ({ project, onClose }) => {
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 p-4 backdrop-blur-md glass-dark"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label={`${project.title} project details`}
     >
       <div
-        className="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-zinc-950"
+        className="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-zinc-950 glass-card"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/10 p-5 sm:p-6">
@@ -117,7 +117,7 @@ const ProjectDetailModal = ({ project, onClose }) => {
 
           <div className="flex items-center gap-2">
             {totalMedia > 1 && (
-              <div className="flex items-center gap-1 rounded-xl border border-white/10 bg-zinc-900 p-1">
+              <div className="flex items-center gap-1 rounded-xl glass-light p-1">
                 <button
                   onClick={() => setViewMode('desktop')}
                   className={`rounded-lg p-2 transition-colors ${
@@ -153,7 +153,7 @@ const ProjectDetailModal = ({ project, onClose }) => {
 
             <button
               onClick={onClose}
-              className="rounded-xl border border-white/10 bg-zinc-900 p-2 text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-white"
+              className="rounded-xl glass-light p-2 text-zinc-400 transition-colors hover:text-white"
               aria-label="Close project details"
             >
               <X size={20} />
@@ -168,7 +168,7 @@ const ProjectDetailModal = ({ project, onClose }) => {
                 <button
                   key={`${item.type}-${item.src}-${index}`}
                   onClick={() => selectMedia(index)}
-                  className="group relative aspect-video overflow-hidden rounded-xl border border-white/10 bg-zinc-900 transition-colors hover:border-white/25"
+                  className="group relative aspect-video overflow-hidden rounded-xl glass-light transition-colors hover:border-white/25"
                   aria-label={`View ${item.label || `media ${index + 1}`}`}
                 >
                   <img
@@ -179,7 +179,7 @@ const ProjectDetailModal = ({ project, onClose }) => {
                   />
                   {item.type === 'video' && (
                     <span className="absolute inset-0 flex items-center justify-center bg-black/35">
-                      <span className="rounded-full border border-white/15 bg-white/10 p-3 backdrop-blur-sm">
+                      <span className="rounded-full glass-light p-3">
                         <Play size={24} className="text-white" fill="currentColor" />
                       </span>
                     </span>
@@ -193,7 +193,7 @@ const ProjectDetailModal = ({ project, onClose }) => {
           ) : (
             <div>
               <div
-                className={`relative mx-auto overflow-hidden rounded-xl border border-white/10 bg-zinc-900 ${
+                className={`relative mx-auto overflow-hidden rounded-xl glass-light ${
                   viewMode === 'mobile' ? 'aspect-[9/19.5] max-w-[260px]' : 'aspect-video w-full'
                 }`}
               >
@@ -221,14 +221,14 @@ const ProjectDetailModal = ({ project, onClose }) => {
                   <>
                     <button
                       onClick={goToPrevious}
-                      className="absolute left-3 top-1/2 z-10 -translate-y-1/2 rounded-full border border-white/10 bg-zinc-950/80 p-2 text-zinc-300 backdrop-blur-sm transition-colors hover:bg-zinc-800 hover:text-white"
+                      className="absolute left-3 top-1/2 z-10 -translate-y-1/2 rounded-full glass-light p-2 text-zinc-300 transition-colors hover:text-white"
                       aria-label="Previous media"
                     >
                       <ChevronLeft size={20} />
                     </button>
                     <button
                       onClick={goToNext}
-                      className="absolute right-3 top-1/2 z-10 -translate-y-1/2 rounded-full border border-white/10 bg-zinc-950/80 p-2 text-zinc-300 backdrop-blur-sm transition-colors hover:bg-zinc-800 hover:text-white"
+                      className="absolute right-3 top-1/2 z-10 -translate-y-1/2 rounded-full glass-light p-2 text-zinc-300 transition-colors hover:text-white"
                       aria-label="Next media"
                     >
                       <ChevronRight size={20} />
@@ -238,10 +238,10 @@ const ProjectDetailModal = ({ project, onClose }) => {
 
                 {activeMedia && (
                   <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-3">
-                    <span className="truncate rounded-md border border-white/10 bg-zinc-950/70 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-sm">
+                    <span className="truncate rounded-md glass-light px-2.5 py-1 text-xs font-medium text-white">
                       {activeMedia.label}
                     </span>
-                    <span className="shrink-0 rounded-md bg-zinc-800 px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-zinc-300">
+                    <span className="shrink-0 rounded-md glass-dark px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-zinc-300">
                       {activeIsVideo ? 'Video' : activeMedia.device === 'mobile' ? 'Mobile' : 'Desktop'}
                     </span>
                   </div>
@@ -254,7 +254,7 @@ const ProjectDetailModal = ({ project, onClose }) => {
                     <button
                       key={`${item.type}-${item.src}-${index}`}
                       onClick={() => selectMedia(index)}
-                      className={`relative h-10 w-16 overflow-hidden rounded-md border transition-colors ${
+                      className={`relative h-10 w-16 overflow-hidden rounded-md glass-light transition-colors ${
                         index === mediaIndex
                           ? 'border-white ring-1 ring-white/30'
                           : 'border-white/10 hover:border-white/30'
@@ -262,7 +262,7 @@ const ProjectDetailModal = ({ project, onClose }) => {
                       aria-label={`View ${item.label || `media ${index + 1}`}`}
                     >
                       {item.type === 'video' ? (
-                        <span className="flex h-full w-full items-center justify-center bg-zinc-900 text-zinc-300">
+                        <span className="flex h-full w-full items-center justify-center glass-light text-zinc-300">
                           <Video size={16} />
                         </span>
                       ) : (
@@ -293,7 +293,7 @@ const ProjectDetailModal = ({ project, onClose }) => {
                 {project.tech.map((technology) => (
                   <span
                     key={technology}
-                    className="rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs text-zinc-300"
+                    className="rounded-md glass-light px-2.5 py-1 text-xs text-zinc-300"
                   >
                     {technology}
                   </span>
@@ -325,7 +325,7 @@ const ProjectDetailModal = ({ project, onClose }) => {
                 href={project.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:border-white/25 hover:bg-zinc-800"
+                className="inline-flex items-center gap-2 rounded-full glass-light px-4 py-2 text-sm font-medium text-white transition-colors hover:text-white"
               >
                 <Github size={16} /> View Code
               </a>
@@ -335,7 +335,7 @@ const ProjectDetailModal = ({ project, onClose }) => {
                 href={project.demo}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-medium text-zinc-950 transition-colors hover:bg-zinc-200"
+                className="inline-flex items-center gap-2 rounded-full glass-button px-4 py-2 text-sm font-medium text-zinc-950"
               >
                 <ExternalLink size={16} /> Live Demo
               </a>
@@ -345,7 +345,7 @@ const ProjectDetailModal = ({ project, onClose }) => {
                 href={pitchDeckUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:border-white/25 hover:bg-zinc-800"
+                className="inline-flex items-center gap-2 rounded-full glass-light px-4 py-2 text-sm font-medium text-white transition-colors hover:text-white"
               >
                 <Presentation size={16} /> Pitch Deck
               </a>
