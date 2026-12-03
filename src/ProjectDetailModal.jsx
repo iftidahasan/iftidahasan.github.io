@@ -78,6 +78,16 @@ const ProjectDetailModal = ({ project, onClose }) => {
     };
   }, []);
 
+  // Mobile view-e by default mobile-optimized image show korle phone-e crop hoy na
+  useEffect(() => {
+    if (viewMode === 'mobile') {
+      const mobileIdx = screenshots.findIndex((s) => s.device === 'mobile');
+      if (mobileIdx !== -1 && mediaIndex !== mobileIdx) {
+        setMediaIndex(mobileIdx);
+      }
+    }
+  }, [viewMode, screenshots, mediaIndex]);
+
   if (!project) return null;
 
   const pitchDeckUrl = project.pitchDeck ? `/pitch-decks/${project.pitchDeck}` : null;

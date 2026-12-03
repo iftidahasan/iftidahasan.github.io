@@ -13,17 +13,18 @@ import {
   Mail,
   MapPin,
   MessageSquare,
+  Moon,
   Phone,
   Send,
   Server,
   Smartphone,
+  Sun,
   User,
 } from 'lucide-react';
 
 import profileImageSrc from './me.jpg';
 import ProjectCover from './ProjectCover';
 import ProjectDetailModal from './ProjectDetailModal';
-import SpaceBackground from './SpaceBackground';
 import {
   categoryLabels,
   education,
@@ -40,7 +41,19 @@ import {
 
 const containerClass = 'max-w-6xl mx-auto px-4 sm:px-6';
 const cardClass =
-  'glass-card p-6 hover:border-white/20 transition-colors';
+  'glass-card glass-reflect p-6 hover:border-white/20 transition-colors';
+
+const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+  const saved = localStorage.getItem('theme');
+  return saved === 'light' ? 'light' : 'dark';
+});
+
+useEffect(() => {
+  document.documentElement.dataset.theme = theme;
+  localStorage.setItem('theme', theme);
+}, [theme]);
+
+const toggleTheme = () => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
 const sectionClass = 'border-t border-white/10 py-14 md:py-16 scroll-mt-16';
 
 const sectionIcons = {
@@ -112,42 +125,61 @@ const Portfolio = () => {
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedProject, setSelectedProject] = useState(null);
+
+  // Shared typewriter state
   const [text, setText] = useState(personalInfo.roles[0]);
   const [isDeleting, setIsDeleting] = useState(false);
   const [loopNum, setLoopNum] = useState(0);
-
   const currentRole = personalInfo.roles[loopNum % personalInfo.roles.length];
 
-  useEffect(() => {
-    let delay = isDeleting ? 35 : 90;
+  // Expertise typewriter state
+  const [expertiseText, setExpertiseText] = useState('');
+  const [expertiseIsDeleting, setExpertiseIsDeleting] = useState(false);
+  const [expertiseLoopNum, setExpertiseLoopNum] = useState(0);
+  const expertiseSkills = [
+    'Python', 'SQL', 'TypeScript', 'JavaScript', 'Kotlin',
+    'Flask', 'Node.js', 'Java', 'C#', 'AI Engineer',
+    'Prompt Engineering', 'LLM Apps'
+  ];
+  const currentExpertiseSkill = expertiseSkills[expertiseLoopNum % expertiseSkills.length];
 
-    if (!isDeleting && text === currentRole) {
-      delay = 2000;
-    } else if (isDeleting && text === '') {
-      delay = 220;
-    }
+  useEffect(() => {
+    let delay = isDeleting ? 40 : 70;
+    if (!isDeleting && text === currentRole) delay = 2500;
+    else if (isDeleting && text === '') delay = 300;
 
     const timer = setTimeout(() => {
       if (!isDeleting && text === currentRole) {
-        setIsDeleting(true);
-        return;
+        setIsDeleting(true); return;
       }
-
       if (isDeleting && text === '') {
-        setIsDeleting(false);
-        setLoopNum((previous) => previous + 1);
-        return;
+        setIsDeleting(false); setLoopNum((prev) => prev + 1); return;
       }
-
-      setText(
-        isDeleting
-          ? currentRole.substring(0, text.length - 1)
-          : currentRole.substring(0, text.length + 1)
-      );
+      setText(isDeleting
+        ? currentRole.substring(0, text.length - 1)
+        : currentRole.substring(0, text.length + 1));
     }, delay);
-
     return () => clearTimeout(timer);
   }, [text, isDeleting, currentRole]);
+
+  useEffect(() => {
+    let delay = expertiseIsDeleting ? 40 : 70;
+    if (!expertiseIsDeleting && expertiseText === currentExpertiseSkill) delay = 2000;
+    else if (expertiseIsDeleting && expertiseText === '') delay = 300;
+
+    const timer = setTimeout(() => {
+      if (!expertiseIsDeleting && expertiseText === currentExpertiseSkill) {
+        setExpertiseIsDeleting(true); return;
+      }
+      if (expertiseIsDeleting && expertiseText === '') {
+        setExpertiseIsDeleting(false); setExpertiseLoopNum((prev) => prev + 1); return;
+      }
+      setExpertiseText(expertiseIsDeleting
+        ? currentExpertiseSkill.substring(0, expertiseText.length - 1)
+        : currentExpertiseSkill.substring(0, expertiseText.length + 1));
+    }, delay);
+    return () => clearTimeout(timer);
+  }, [expertiseText, expertiseIsDeleting, currentExpertiseSkill]);
 
   useEffect(() => {
     const handleScroll = () => setShowScrollTop(window.scrollY > 500);
@@ -184,7 +216,7 @@ const Portfolio = () => {
   const otherProjects = filteredProjects.filter((project) => !flagshipIds.includes(project.id));
 
   return (
-    <div className="bg-zinc-950 text-zinc-200 antialiased selection:bg-white/15 selection:text-white">
+    <div className="text-zinc-200 antialiased selection:bg-white/15 selection:text-white">
       <header className="sticky top-0 z-50 border-b border-white/10 bg-zinc-950/80 backdrop-blur-md glass-light">
         <div className={`${containerClass} flex h-16 items-center justify-between`}>
           <button
@@ -209,9 +241,22 @@ const Portfolio = () => {
             ))}
           </nav>
 
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="shrink-0 rounded-full glass-light p-2 text-zinc-400 transition-colors hover:text-white hover:bg-white/10"
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+          >
+            {theme === 'dark' ? (
+              <Sun size={18} className="text-yellow-400" />
+            ) : (
+              <Moon size={18} className="text-zinc-500" />
+            )}
+          </button>
           <a
             href="#contact"
-            className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full glass-button text-sm font-medium text-zinc-950 sm:px-4"
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full glass-button glass-shine text-sm font-medium text-zinc-950 sm:px-4"
           >
             Let&apos;s Talk
             <ArrowUpRight size={14} />
@@ -220,8 +265,7 @@ const Portfolio = () => {
       </header>
 
       <main>
-        <section id="home" className="relative overflow-hidden pt-24 pb-14">
-          <SpaceBackground />
+        <section id="home" className="relative overflow-hidden pt-24 pb-14 min-h-screen">
           <div
             aria-hidden="true"
             className="bg-grid pointer-events-none absolute inset-0 opacity-30"
@@ -232,61 +276,89 @@ const Portfolio = () => {
           />
 
           <div className={`${containerClass} relative`}>
-            <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+            <div className="grid gap-4 items-start lg:grid-cols-12 grid-cols-2">
               {/* Photo on the left */}
-              <div className="lg:col-span-5 flex justify-center">
-                <div className="relative w-full max-w-[260px] animate-float-space">
+              <div
+                className={`
+                  flex
+                  justify-center
+                  col-span-1
+                  lg:col-span-5
+                  order-1
+                `}
+              >
+                <div className="relative w-full sm:max-w-[260px] animate-float-space flex flex-col items-center gap-3">
+                  {/* Photo container - Expertise overlays ON the image */}
                   <div className="relative aspect-[4/5] max-h-[320px] overflow-hidden rounded-2xl border photo-glow bg-zinc-900">
                     <img
                       src={profileImageSrc}
                       alt={personalInfo.name}
                       className="h-full w-full object-cover"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/70 via-transparent to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/80 via-transparent to-transparent" />
+                    {/* Expertise typewriter OVERLAY on photo bottom-left */}
+                    <div className="absolute bottom-3 inset-x-3 flex flex-col items-start gap-1 w-full px-1">
+                      <div className="flex items-center gap-2">
+                        <Code2 size={14} className="text-zinc-500" />
+                        <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+                          Expertise
+                        </span>
+                      </div>
+                      <div className="flex items-baseline gap-1">
+                        <span
+                          className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.2] bg-white/[0.08] px-2.5 py-1 text-[10px] font-medium text-zinc-300 uppercase tracking-wider"
+                        >
+                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                          {expertiseText}
+                        </span>
+                        <span className="ml-0.5 animate-[cursor_1s_step-end_infinite] text-emerald-400">_</span>
+                      </div>
+                    </div>
                   </div>
 
-                  <div className="absolute bottom-4 inset-x-4 rounded-xl border border-white/10 bg-zinc-950/80 p-3 backdrop-blur-md">
-                    <div className="flex items-center gap-2">
-                      <Code2 size={14} className="text-zinc-500" />
-                      <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
-                        Expertise
-                      </span>
-                    </div>
-                    <p className="mt-1 text-sm font-medium text-white">Python, Java, C, C#</p>
+                  {/* Available For Adventures - below photo, moves with float */}
+                  <div className="inline-flex items-center gap-2 rounded-full border border-white/[0.15] bg-white/[0.06] px-3 py-1.5 mt-1">
+                    <span className="relative flex h-1.5 w-1.5">
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                      <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                    </span>
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-400">
+                      Available For Adventures
+                    </span>
                   </div>
                 </div>
               </div>
 
               {/* Name and details on the right */}
-              <div className="lg:col-span-7">
-                <div className="inline-flex items-center gap-2 rounded-full glass-light px-3 py-1.5">
-                  <span className="relative flex h-1.5 w-1.5">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              <div
+                className={`
+                  flex
+                  flex-col
+                  gap-4
+                  col-span-1
+                  lg:col-span-7
+                  order-2
+                `}
+              >
+                <div className="flex flex-col gap-0">
+                  <div className="flex h-5 items-center font-mono text-[24px] uppercase tracking-wider text-zinc-400" aria-hidden="true">
+                    <span className="text-emerald-400">$</span>
+                    <span className="ml-2 flex items-baseline">
+                      {text}
+                      <span className="ml-0.5 animate-[cursor_1s_step-end_infinite] text-emerald-400">_</span>
+                    </span>
+                  </div>
+                  <span className="sr-only">
+                    {personalInfo.roles.join(', ')}
                   </span>
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-400">
-                    Available for freelance projects
-                  </span>
+
+                  <h1 className="max-w-none text-4xl font-bold leading-[1.05] tracking-[-0.04em] text-white sm:text-5xl lg:text-[56px]">
+                    Md. Iftida Hasan <span className="text-emerald-400">Alif</span>
+                  </h1>
                 </div>
 
-                <h1 className="mt-6 max-w-2xl text-4xl font-semibold leading-[1.05] tracking-[-0.04em] text-white sm:text-5xl lg:text-[56px]">
-                  Md. Iftida Hasan <span className="text-zinc-500">Alif</span>
-                </h1>
 
-                <div className="mt-4 flex h-5 items-center font-mono text-xs uppercase tracking-wider text-zinc-400" aria-hidden="true">
-                  <span className="text-emerald-400">$</span>
-                  <span className="ml-2">{text}</span>
-                  <span className="ml-0.5 animate-pulse text-zinc-500">_</span>
-                </div>
-                <span className="sr-only">
-                  {personalInfo.roles.join(', ')}
-                </span>
-
-                <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-zinc-400 sm:text-base">
-                  {personalInfo.heroSummary}
-                </p>
-
-                <div className="mt-7 flex flex-wrap items-center gap-3">
+                <div className="mt-5 flex flex-wrap items-center gap-3">
                   <a
                     href="#contact"
                     className="inline-flex h-11 items-center gap-2 rounded-full glass-button text-sm font-medium text-zinc-950"
@@ -294,13 +366,14 @@ const Portfolio = () => {
                     Let&apos;s Talk
                     <ArrowUpRight size={16} />
                   </a>
-                  <button
-                    type="button"
+                  <a
+                    href="/files/cv.pdf"
+                    download="Md_Iftida_Hasan_Alif_CV.pdf"
                     className="inline-flex h-11 items-center gap-2 rounded-full glass-light px-5 text-sm font-medium text-zinc-300 transition-colors hover:border-white/20 hover:text-white"
                   >
                     <Download size={16} />
                     Download CV
-                  </button>
+                  </a>
                 </div>
 
                 <div className="mt-6 grid grid-cols-2 gap-3 border-t border-white/10 pt-6 sm:grid-cols-4">
@@ -344,6 +417,9 @@ const Portfolio = () => {
               <div className={`${cardClass} flex flex-col lg:col-span-7`}>
                 <CardLabel icon={User}>Who I Am</CardLabel>
                 <p className="mt-4 mb-6 text-[15px] leading-relaxed text-zinc-300">{personalInfo.bio}</p>
+                <p className="mb-6 text-[15px] leading-relaxed text-zinc-300">
+                  I specialize in building systems that work offline-first, handle real transaction volume, and integrate AI where it adds actual value — not just hype. From retail ERP with Mushak VAT compliance to Android device management, I ship software that runs production operations every day.
+                </p>
 
                 <div className="mt-auto grid grid-cols-2 gap-4 border-t border-white/10 pt-5">
                   <div>
@@ -356,6 +432,18 @@ const Portfolio = () => {
                     <div className="font-mono text-2xl font-medium tracking-tight text-white">-40%</div>
                     <div className="mt-1 text-xs leading-snug text-zinc-500">
                       Manual billing errors cut
+                    </div>
+                  </div>
+                  <div>
+                    <div className="font-mono text-2xl font-medium tracking-tight text-white">7+</div>
+                    <div className="mt-1 text-xs leading-snug text-zinc-500">
+                      Production projects shipped
+                    </div>
+                  </div>
+                  <div>
+                    <div className="font-mono text-2xl font-medium tracking-tight text-white">AI</div>
+                    <div className="mt-1 text-xs leading-snug text-zinc-500">
+                      LLM & Prompt Engineer
                     </div>
                   </div>
                 </div>

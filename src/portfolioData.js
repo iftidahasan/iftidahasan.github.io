@@ -142,6 +142,9 @@ export const projects = [
       { src: "/projects/rentex-1.png", label: "Property Dashboard", device: "desktop" },
       { src: "/projects/rentex-2.png", label: "Tenant Management", device: "desktop" },
       { src: "/projects/rentex-3.png", label: "Agreements", device: "desktop" },
+      { src: "/projects/rentex-mobile-1.png", label: "Property Dashboard", device: "mobile" },
+      { src: "/projects/rentex-mobile-2.png", label: "Tenant Management", device: "mobile" },
+      { src: "/projects/rentex-mobile-3.png", label: "Agreements", device: "mobile" },
     ],
   },
   {
