@@ -23,6 +23,7 @@ import {
 import profileImageSrc from './me.jpg';
 import ProjectCover from './ProjectCover';
 import ProjectDetailModal from './ProjectDetailModal';
+import SpaceBackground from './SpaceBackground';
 import {
   categoryLabels,
   education,
@@ -220,9 +221,10 @@ const Portfolio = () => {
 
       <main>
         <section id="home" className="relative overflow-hidden pt-24 pb-14">
+          <SpaceBackground />
           <div
             aria-hidden="true"
-            className="bg-grid pointer-events-none absolute inset-0 opacity-70"
+            className="bg-grid pointer-events-none absolute inset-0 opacity-30"
           />
           <div
             aria-hidden="true"
