@@ -231,6 +231,31 @@ const Portfolio = () => {
 
           <div className={`${containerClass} relative`}>
             <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+              {/* Photo on the left */}
+              <div className="lg:col-span-5 flex justify-center">
+                <div className="relative w-full max-w-[260px] animate-float-space">
+                  <div className="relative aspect-[4/5] max-h-[320px] overflow-hidden rounded-2xl border photo-glow bg-zinc-900">
+                    <img
+                      src={profileImageSrc}
+                      alt={personalInfo.name}
+                      className="h-full w-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/70 via-transparent to-transparent" />
+                  </div>
+
+                  <div className="absolute bottom-4 inset-x-4 rounded-xl border border-white/10 bg-zinc-950/80 p-3 backdrop-blur-md">
+                    <div className="flex items-center gap-2">
+                      <Code2 size={14} className="text-zinc-500" />
+                      <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+                        Expertise
+                      </span>
+                    </div>
+                    <p className="mt-1 text-sm font-medium text-white">Python, Java, C, C#</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Name and details on the right */}
               <div className="lg:col-span-7">
                 <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-zinc-900/60 px-3 py-1.5">
                   <span className="relative flex h-1.5 w-1.5">
@@ -290,29 +315,6 @@ const Portfolio = () => {
                       </div>
                     </div>
                   ))}
-                </div>
-              </div>
-
-              <div className="flex justify-center lg:col-span-5 lg:justify-end">
-                <div className="relative w-full max-w-[336px]">
-                  <div className="relative aspect-[4/5] max-h-[420px] overflow-hidden rounded-2xl border border-white/10 bg-zinc-900">
-                    <img
-                      src={profileImageSrc}
-                      alt={personalInfo.name}
-                      className="h-full w-full object-cover"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/70 via-transparent to-transparent" />
-                  </div>
-
-                  <div className="absolute bottom-4 inset-x-4 rounded-xl border border-white/10 bg-zinc-950/80 p-3 backdrop-blur-md">
-                    <div className="flex items-center gap-2">
-                      <Code2 size={14} className="text-zinc-500" />
-                      <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
-                        Expertise
-                      </span>
-                    </div>
-                    <p className="mt-1 text-sm font-medium text-white">Python, Java, C, C#</p>
-                  </div>
                 </div>
               </div>
             </div>

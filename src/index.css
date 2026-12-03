@@ -27,7 +27,29 @@ body {
   mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 75%);
 }
 
+/* Floating photo — tilt & gravity float in space */
+@keyframes float-space {
+  0%, 100% {
+    transform: translateY(0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-14px) rotate(1.5deg);
+  }
+}
+
+.animate-float-space {
+  animation: float-space 4s ease-in-out infinite;
+}
+
+.photo-glow {
+  box-shadow: 0 0 45px rgba(16, 185, 129, 0.35), 0 0 90px rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.55);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .animate-float-space {
+    animation: none;
+  }
   html {
     scroll-behavior: auto;
   }
