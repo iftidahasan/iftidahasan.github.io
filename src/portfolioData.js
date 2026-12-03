@@ -35,6 +35,8 @@ export const skillCategories = [
   },
 ];
 
+export const flagshipIds = [];
+
 export const projects = [
   {
     id: 1,
@@ -114,3 +116,15 @@ export const filters = [
   { key: "system", label: "System" },
   { key: "analysis", label: "Analysis" },
 ];
+
+export const categoryLabels = Object.fromEntries(
+  filters.map(({ key, label }) => [key, label])
+);
+
+export const getProjectPreviews = (project) => {
+  return (project?.previews ?? []).map((preview, index) => ({
+    src: preview.src,
+    label: preview.label ?? `Screenshot ${index + 1}`,
+    device: preview.device ?? 'desktop',
+  }));
+};
