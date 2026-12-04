@@ -269,14 +269,14 @@ const Portfolio = () => {
                   </span>
                 </div>
 
-                <h1 className="mt-6 max-w-2xl text-4xl font-semibold leading-[1.05] tracking-[-0.04em] text-white sm:text-5xl lg:text-[56px]">
-                  Md. Iftida Hasan <span className="text-zinc-500">Alif</span>
+                <h1 className="mt-6 max-w-none text-4xl font-bold leading-[1.05] tracking-[-0.04em] text-white sm:text-5xl lg:text-[56px]">
+                  Md. Iftida Hasan <span className="text-emerald-400">Alif</span>
                 </h1>
 
-                <div className="mt-4 flex h-5 items-center font-mono text-xs uppercase tracking-wider text-zinc-400" aria-hidden="true">
+                <div className="mt-4 flex h-7 items-center font-mono text-[24px] uppercase tracking-wider text-zinc-400" aria-hidden="true">
                   <span className="text-emerald-400">$</span>
                   <span className="ml-2">{text}</span>
-                  <span className="ml-0.5 animate-pulse text-zinc-500">_</span>
+                  <span className="ml-0.5 animate-pulse text-emerald-400">_</span>
                 </div>
                 <span className="sr-only">
                   {personalInfo.roles.join(', ')}

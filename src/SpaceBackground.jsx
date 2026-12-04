@@ -1,6 +1,12 @@
 import { useEffect, useRef } from 'react';
 
-/* Minimal futuristic space background: canvas stars with mouse parallax + gentle drift. */
+/* Futuristic outer-space background:
+   - CSS nebula clouds (glowing indigo + emerald)
+   - CSS star field with twinkle
+   - CSS shooting stars
+   - Canvas star particles with mouse parallax + drift
+   - Glow star pulses
+*/
 export default function SpaceBackground() {
   const canvasRef = useRef(null);
 
@@ -20,15 +26,57 @@ export default function SpaceBackground() {
     window.addEventListener('resize', resize);
     resize();
 
-    const starCount = 140;
-    const stars = Array.from({ length: starCount }, () => ({
+    const starCount = 200;
+    const stars = [];
+
+    // Create star clusters (constellations)
+    const clusterCount = 8;
+    for (let c = 0; c < clusterCount; c++) {
+      const cx = Math.random() * width;
+      const cy = Math.random() * height;
+      const clusterSize = 10 + Math.floor(Math.random() * 20);
+      const clusterColor = Math.random() > 0.85 ? '#a5f3fc' : '#ffffff';
+
+      for (let i = 0; i < clusterSize; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const distance = Math.random() * 30 + 5;
+        stars.push({
+          x: cx + Math.cos(angle) * distance,
+          y: cy + Math.sin(angle) * distance,
+          size: Math.random() * 2,
+          speed: Math.random() * 0.3 + 0.05,
+          baseAlpha: Math.random() * 0.5 + 0.25,
+          twinkleOffset: Math.random() * Math.PI * 2,
+          driftX: (Math.random() - 0.5) * 0.5,
+          color: clusterColor,
+        });
+      }
+    }
+
+    // Fill remaining with random scattered stars
+    const remaining = starCount - stars.length;
+    for (let i = 0; i < remaining; i++) {
+      stars.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        size: Math.random() * 2,
+        speed: Math.random() * 0.3 + 0.05,
+        baseAlpha: Math.random() * 0.5 + 0.25,
+        twinkleOffset: Math.random() * Math.PI * 2,
+        driftX: (Math.random() - 0.5) * 0.5,
+        color: Math.random() > 0.88 ? '#a5f3fc' : '#ffffff',
+      });
+    }
+
+    // Glow star pulses
+    const glowCount = 10;
+    const glowStars = Array.from({ length: glowCount }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      size: Math.random() * 1.6,
-      speed: Math.random() * 0.25 + 0.05,
-      baseAlpha: Math.random() * 0.4 + 0.25,
-      twinkleOffset: Math.random() * Math.PI * 2,
-      driftX: (Math.random() - 0.5) * 0.4,
+      size: Math.random() * 40 + 20,
+      alpha: Math.random() * 0.15 + 0.05,
+      speed: Math.random() * 0.02 + 0.01,
+      offset: Math.random() * Math.PI * 2,
     }));
 
     let frame = 0;
@@ -37,39 +85,52 @@ export default function SpaceBackground() {
       frame += 1;
 
       // deep space base
-      ctx.fillStyle = '#07070a';
+      ctx.fillStyle = '#020205';
       ctx.fillRect(0, 0, width, height);
 
-      // very faint central glow for depth
+      // central glow for depth
       const grad = ctx.createRadialGradient(
         width / 2,
         height / 3,
         0,
         width / 2,
         height / 3,
-        Math.max(width, height)
+        Math.max(width, height) * 1.2
       );
-      grad.addColorStop(0, 'rgba(16, 185, 129, 0.04)');
+      grad.addColorStop(0, 'rgba(16, 185, 129, 0.03)');
       grad.addColorStop(1, 'transparent');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, width, height);
 
-      // mouse parallax factor (stars shift opposite to cursor)
-      const dx = ((mouse.x - width / 2) / width) * 24;
-      const dy = ((mouse.y - height / 2) / height) * 24;
+      // mouse parallax factor
+      const dx = ((mouse.x - width / 2) / width) * 30;
+      const dy = ((mouse.y - height / 2) / height) * 30;
 
+      // Draw glow stars (large soft pulses)
+      glowStars.forEach((g) => {
+        const pulse = Math.sin(frame * g.speed + g.offset) * 0.5 + 0.5;
+        const a = g.alpha * (0.5 + pulse * 0.5);
+        const ggrad = ctx.createRadialGradient(g.x, g.y, 0, g.x, g.y, g.size);
+        ggrad.addColorStop(0, `rgba(16, 185, 129, ${a})`);
+        ggrad.addColorStop(1, 'transparent');
+        ctx.fillStyle = ggrad;
+        ctx.beginPath();
+        ctx.arc(g.x, g.y, g.size, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Draw stars
       ctx.fillStyle = '#ffffff';
       stars.forEach((s) => {
-        const twinkle =
-          Math.sin(frame * 0.018 + s.twinkleOffset) * 0.5 + 0.5;
+        const twinkle = Math.sin(frame * 0.015 + s.twinkleOffset) * 0.5 + 0.5;
         const alpha = s.baseAlpha * twinkle;
 
-        const sx = s.x + dx * 0.5;
-        const sy = s.y + dy * 0.5;
+        const sx = s.x + dx * 0.4;
+        const sy = s.y + dy * 0.4;
 
         ctx.globalAlpha = alpha;
-        ctx.shadowBlur = alpha > 0.5 ? 6 : 0;
-        ctx.shadowColor = '#a5f3fc';
+        ctx.shadowBlur = alpha > 0.6 ? 6 : 0;
+        ctx.shadowColor = s.color;
         ctx.beginPath();
         ctx.arc(sx, sy, s.size, 0, Math.PI * 2);
         ctx.fill();
@@ -108,10 +169,17 @@ export default function SpaceBackground() {
   }, []);
 
   return (
-    <canvas
-      ref={canvasRef}
-      className="fixed inset-0 z-[-1] pointer-events-none select-none"
-      aria-hidden="true"
-    />
+    <div className="space-bg fixed inset-0 z-[-1] pointer-events-none" aria-hidden="true">
+      <div className="nebula" />
+      <div className="stars" />
+      <div className="star-twinkle" />
+      <div className="shooting-star" style={{ '--angle': '35deg', '--start-x': '-50px', '--end-x': '80px' }} />
+      <div className="shooting-star" style={{ '--angle': '50deg', '--start-x': '-80px', '--end-x': '120px' }} />
+      <div className="shooting-star" style={{ '--angle': '40deg', '--start-x': '-60px', '--end-x': '100px' }} />
+      <canvas
+        ref={canvasRef}
+        className="fixed inset-0 z-[-1] pointer-events-none select-none"
+      />
+    </div>
   );
 }

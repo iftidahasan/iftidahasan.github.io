@@ -1,17 +1,28 @@
 export const personalInfo = {
   name: "Md. Iftida Hasan Alif",
-  roles: ["Software Developer", "Backend Engineer", "Automation Specialist", "Problem Solver"],
-  bio: "Software developer with 6 months professional experience building POS, ERP, and automation systems with Python, SQL, and modern web tooling. My retail POS serves 100+ daily transactions and reduced manual billing errors by 40%.",
+  roles: [
+    "Software Developer",
+    "Backend Engineer",
+    "Automation Specialist",
+    "AI Prompt Engineer",
+    "Problem Solver",
+    "I can do everything",
+    "I am the best in this field",
+    "AI",
+    "No one can beat me",
+  ],
+  bio:
+    "Software developer and AI engineer building production-ready POS, ERP, and automation systems. I combine full-stack development with prompt engineering and LLM integration to create intelligent, offline-first tools for Bangladeshi businesses. My retail POS handles 100+ daily transactions and cut manual billing errors by 40%. Currently exploring OCR, document processing, and AI-powered retail solutions.",
   location: "Mirpur, Dhaka, Bangladesh",
   email: "mdiftidahasanalif@gmail.com",
   phone: "+880 1600 770830",
-  github: "https://github.com/Iftida-Hasan-Alif",
+  github: "https://github.com/iftidahasan",
   linkedin: "https://linkedin.com/in/iftidahasan",
 };
 
 export const stats = [
   { label: "Experience", value: "1+" },
-  { label: "Projects", value: "12+" },
+  { label: "Projects", value: "7+" },
   { label: "Daily Transactions", value: "100+" },
   { label: "Repos", value: "15+" },
 ];
