@@ -23,7 +23,6 @@ import {
 import profileImageSrc from './me.jpg';
 import ProjectCover from './ProjectCover';
 import ProjectDetailModal from './ProjectDetailModal';
-import SpaceBackground from './SpaceBackground';
 import {
   categoryLabels,
   education,
@@ -54,7 +53,7 @@ const expertiseSkills = [
   'LLM Apps',
 ];
 const cardClass =
-  'glass-card p-6 hover:border-white/20 transition-colors';
+  'glass-card glass-reflect p-6 hover:border-white/20 transition-colors';
 const sectionClass = 'border-t border-white/10 py-14 md:py-16 scroll-mt-16';
 
 const sectionIcons = {
@@ -260,7 +259,7 @@ const Portfolio = () => {
 
           <a
             href="#contact"
-            className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full glass-button text-sm font-medium text-zinc-950 sm:px-4"
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full glass-button glass-shine text-sm font-medium text-zinc-950 sm:px-4"
           >
             Let&apos;s Talk
             <ArrowUpRight size={14} />
@@ -270,7 +269,6 @@ const Portfolio = () => {
 
       <main>
         <section id="home" className="relative overflow-hidden pt-24 pb-14">
-          <SpaceBackground />
           <div
             aria-hidden="true"
             className="bg-grid pointer-events-none absolute inset-0 opacity-30"
