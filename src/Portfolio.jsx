@@ -39,6 +39,20 @@ import {
 } from './portfolioData';
 
 const containerClass = 'max-w-6xl mx-auto px-4 sm:px-6';
+const expertiseSkills = [
+  'Python',
+  'SQL',
+  'TypeScript',
+  'JavaScript',
+  'Kotlin',
+  'Flask',
+  'Node.js',
+  'Java',
+  'C#',
+  'AI Engineer',
+  'Prompt Engineering',
+  'LLM Apps',
+];
 const cardClass =
   'glass-card p-6 hover:border-white/20 transition-colors';
 const sectionClass = 'border-t border-white/10 py-14 md:py-16 scroll-mt-16';
@@ -115,8 +129,12 @@ const Portfolio = () => {
   const [text, setText] = useState(personalInfo.roles[0]);
   const [isDeleting, setIsDeleting] = useState(false);
   const [loopNum, setLoopNum] = useState(0);
+  const [skillText, setSkillText] = useState(expertiseSkills[0]);
+  const [skillDeleting, setSkillDeleting] = useState(false);
+  const [skillLoop, setSkillLoop] = useState(0);
 
   const currentRole = personalInfo.roles[loopNum % personalInfo.roles.length];
+  const currentSkill = expertiseSkills[skillLoop % expertiseSkills.length];
 
   useEffect(() => {
     let delay = isDeleting ? 35 : 90;
@@ -148,6 +166,37 @@ const Portfolio = () => {
 
     return () => clearTimeout(timer);
   }, [text, isDeleting, currentRole]);
+
+  useEffect(() => {
+    let delay = skillDeleting ? 35 : 90;
+
+    if (!skillDeleting && skillText === currentSkill) {
+      delay = 2000;
+    } else if (skillDeleting && skillText === '') {
+      delay = 220;
+    }
+
+    const timer = setTimeout(() => {
+      if (!skillDeleting && skillText === currentSkill) {
+        setSkillDeleting(true);
+        return;
+      }
+
+      if (skillDeleting && skillText === '') {
+        setSkillDeleting(false);
+        setSkillLoop((previous) => previous + 1);
+        return;
+      }
+
+      setSkillText(
+        skillDeleting
+          ? currentSkill.substring(0, skillText.length - 1)
+          : currentSkill.substring(0, skillText.length + 1)
+      );
+    }, delay);
+
+    return () => clearTimeout(timer);
+  }, [skillText, skillDeleting, currentSkill]);
 
   useEffect(() => {
     const handleScroll = () => setShowScrollTop(window.scrollY > 500);
@@ -242,51 +291,55 @@ const Portfolio = () => {
                       alt={personalInfo.name}
                       className="h-full w-full object-cover"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/70 via-transparent to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/80 via-transparent to-transparent" />
                   </div>
 
-                  <div className="absolute bottom-4 inset-x-4 rounded-xl border border-white/10 bg-zinc-950/80 p-3 backdrop-blur-md">
+                  <div className="absolute bottom-3 inset-x-3 flex w-full flex-col items-start gap-1 px-1">
                     <div className="flex items-center gap-2">
                       <Code2 size={14} className="text-zinc-500" />
                       <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
                         Expertise
                       </span>
                     </div>
-                    <p className="mt-1 text-sm font-medium text-white">Python, Java, C, C#</p>
+                    <div className="flex items-baseline gap-1">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.2] bg-white/[0.08] px-2.5 py-1 text-[10px] font-medium uppercase tracking-wider text-zinc-300">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                        {skillText}
+                      </span>
+                      <span className="ml-0.5 animate-[cursor_1s_step-end_infinite] text-emerald-400">_</span>
+                    </div>
+                    <div className="mt-1 inline-flex items-center gap-2 rounded-full border border-white/[0.15] bg-white/[0.06] px-3 py-1.5">
+                      <span className="relative flex h-1.5 w-1.5">
+                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                        <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                      </span>
+                      <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-400">
+                        Available For Adventures
+                      </span>
+                    </div>
                   </div>
                 </div>
               </div>
 
               {/* Name and details on the right */}
               <div className="lg:col-span-7">
-                <div className="inline-flex items-center gap-2 rounded-full glass-light px-3 py-1.5">
-                  <span className="relative flex h-1.5 w-1.5">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                <div className="flex flex-col gap-0">
+                  <div className="flex h-7 items-center font-mono text-[24px] uppercase tracking-wider text-zinc-400" aria-hidden="true">
+                    <span className="text-emerald-400">$</span>
+                    <span className="ml-2 flex items-baseline">
+                      {text}
+                      <span className="ml-0.5 animate-[cursor_1s_step-end_infinite] text-emerald-400">_</span>
+                    </span>
+                  </div>
+                  <span className="sr-only">
+                    {personalInfo.roles.join(', ')}
                   </span>
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-400">
-                    Available for freelance projects
-                  </span>
+                  <h1 className="max-w-none text-4xl font-bold leading-[1.05] tracking-[-0.04em] text-white sm:text-5xl lg:text-[56px]">
+                    Md. Iftida Hasan <span className="text-emerald-400">Alif</span>
+                  </h1>
                 </div>
 
-                <h1 className="mt-6 max-w-none text-4xl font-bold leading-[1.05] tracking-[-0.04em] text-white sm:text-5xl lg:text-[56px]">
-                  Md. Iftida Hasan <span className="text-emerald-400">Alif</span>
-                </h1>
-
-                <div className="mt-4 flex h-7 items-center font-mono text-[24px] uppercase tracking-wider text-zinc-400" aria-hidden="true">
-                  <span className="text-emerald-400">$</span>
-                  <span className="ml-2">{text}</span>
-                  <span className="ml-0.5 animate-pulse text-emerald-400">_</span>
-                </div>
-                <span className="sr-only">
-                  {personalInfo.roles.join(', ')}
-                </span>
-
-                <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-zinc-400 sm:text-base">
-                  {personalInfo.heroSummary}
-                </p>
-
-                <div className="mt-7 flex flex-wrap items-center gap-3">
+                <div className="mt-5 flex flex-wrap items-center gap-3">
                   <a
                     href="#contact"
                     className="inline-flex h-11 items-center gap-2 rounded-full glass-button text-sm font-medium text-zinc-950"
