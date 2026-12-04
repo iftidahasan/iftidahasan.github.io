@@ -232,7 +232,7 @@ const Portfolio = () => {
   const otherProjects = filteredProjects.filter((project) => !flagshipIds.includes(project.id));
 
   return (
-    <div className="bg-zinc-950 text-zinc-200 antialiased selection:bg-white/15 selection:text-white">
+    <div className="text-zinc-200 antialiased selection:bg-white/15 selection:text-white">
       <header className="sticky top-0 z-50 border-b border-white/10 bg-zinc-950/80 backdrop-blur-md glass-light">
         <div className={`${containerClass} flex h-16 items-center justify-between`}>
           <button
@@ -306,18 +306,15 @@ const Portfolio = () => {
                       </span>
                       <span className="ml-0.5 animate-[cursor_1s_step-end_infinite] text-emerald-400">_</span>
                     </div>
-                  </div>
-                </div>
-
-                <div className="mt-3 flex justify-center">
-                  <div className="inline-flex items-center gap-2 rounded-full border border-white/[0.15] bg-white/[0.06] px-3 py-1.5">
-                    <span className="relative flex h-1.5 w-1.5">
-                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                      <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                    </span>
-                    <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-400">
-                      Available For Adventures
-                    </span>
+                    <div className="mt-1 inline-flex items-center gap-2 rounded-full border border-white/[0.15] bg-white/[0.06] px-3 py-1.5">
+                      <span className="relative flex h-1.5 w-1.5">
+                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                        <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                      </span>
+                      <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-400">
+                        Available For Adventures
+                      </span>
+                    </div>
                   </div>
                 </div>
               </div>
