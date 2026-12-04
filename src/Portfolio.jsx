@@ -354,9 +354,7 @@ const Portfolio = () => {
                     <Download size={16} />
                     Download CV
                   </a>
-                </div>
-
-                <div className="mt-5 flex items-center gap-3">
+                  <span className="mx-1 h-6 w-px bg-white/10" aria-hidden="true" />
                   <a
                     href={personalInfo.github}
                     target="_blank"
