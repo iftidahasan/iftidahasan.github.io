@@ -10,6 +10,7 @@ import {
   ExternalLink,
   Github,
   Globe,
+  Linkedin,
   Mail,
   MapPin,
   MessageSquare,
@@ -352,6 +353,37 @@ const Portfolio = () => {
                   >
                     <Download size={16} />
                     Download CV
+                  </a>
+                </div>
+
+                <div className="mt-5 flex items-center gap-3">
+                  <a
+                    href={personalInfo.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="GitHub"
+                    title="GitHub"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-full glass-light text-zinc-400 transition-colors hover:border-white/20 hover:text-white"
+                  >
+                    <Github size={18} />
+                  </a>
+                  <a
+                    href={personalInfo.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="LinkedIn"
+                    title="LinkedIn"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-full glass-light text-zinc-400 transition-colors hover:border-white/20 hover:text-white"
+                  >
+                    <Linkedin size={18} />
+                  </a>
+                  <a
+                    href={`mailto:${personalInfo.email}`}
+                    aria-label="Email"
+                    title="Email"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-full glass-light text-zinc-400 transition-colors hover:border-white/20 hover:text-white"
+                  >
+                    <Mail size={18} />
                   </a>
                 </div>
 
