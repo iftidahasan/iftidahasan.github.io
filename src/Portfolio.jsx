@@ -345,13 +345,14 @@ const Portfolio = () => {
                     Let&apos;s Talk
                     <ArrowUpRight size={16} />
                   </a>
-                  <button
-                    type="button"
+                  <a
+                    href="/files/cv.pdf"
+                    download="Md_Iftida_Hasan_Alif_CV.pdf"
                     className="inline-flex h-11 items-center gap-2 rounded-full glass-light px-5 text-sm font-medium text-zinc-300 transition-colors hover:border-white/20 hover:text-white"
                   >
                     <Download size={16} />
                     Download CV
-                  </button>
+                  </a>
                 </div>
 
                 <div className="mt-6 grid grid-cols-2 gap-3 border-t border-white/10 pt-6 sm:grid-cols-4">
